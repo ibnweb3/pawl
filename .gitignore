@@ -3,3 +3,4 @@ target/
 *.tmp
 .env
 .local/
+coverage/
