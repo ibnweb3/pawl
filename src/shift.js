@@ -62,7 +62,8 @@ function makeRunner(dir, meta) {
   const tools = new ToolRegistry();
   tools.register(surveyTool(dir, meta));
   const runtime = new OmegaRuntime({ tools, providers: new ProviderRegistry() });
-  return new AgentWorkflowRunner({ runtime, agents: [], onEvent: checkpointSaver(dir) });
+  // Omega stops a run after 64 supersteps by default; one superstep is one round here.
+  return new AgentWorkflowRunner({ runtime, agents: [], onEvent: checkpointSaver(dir), maxSupersteps: meta.rounds + 10 });
 }
 
 export async function runShift(dir, { resume }) {
@@ -78,5 +79,7 @@ export async function runShift(dir, { resume }) {
     appendLedger(ledger, "started", { pid: process.pid, rounds: meta.rounds, stopAt: meta.stopAt, target: meta.target, skipped: SKIP });
     await runner.run(workflow, { input: {} });
   }
-  appendLedger(ledger, "finished", { rounds: loadRounds(dir).length });
+  const done = loadRounds(dir).length;
+  const over = Date.now() > Date.parse(meta.stopAt) || done >= meta.rounds;
+  appendLedger(ledger, over ? "finished" : "stopped_early", { rounds: done, plannedRounds: meta.rounds, stopAt: meta.stopAt });
 }
