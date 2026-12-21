@@ -1,0 +1,48 @@
+import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { readLedger, verifyLedger } from "./ledger.js";
+
+const read = (f) => (existsSync(f) ? JSON.parse(readFileSync(f, "utf8")) : null);
+const ms = (n) => `${(n / 1000).toFixed(1)} s`;
+
+function line(v) {
+  const b = v.before ?? {}, a = v.after ?? {};
+  if (v.kind === "flaky") return `failed ${b.fails} of ${b.runs} runs under load -> ${a.after ? `${a.after.fails} of ${a.after.runs}` : "not re-measured"}`;
+  if (v.kind === "speed") return `${b.medianMs ? ms(b.medianMs) : "?"} -> ${a.after ? ms(a.after.medianMs) : "not re-measured"}${a.speedup !== undefined ? ` (${(a.speedup * 100).toFixed(0)}% faster)` : ""}`;
+  return `${b.anyCount} loose any -> ${a.anyAfter ?? "not re-measured"}${a.typeTests ? `, type tests ${a.typeTests}` : ""}`;
+}
+
+export function writeRatchetReport(dir) {
+  const meta = read(join(dir, "investigation.json"));
+  const ledger = readLedger(join(dir, "ledger.jsonl"));
+  const chain = verifyLedger(join(dir, "ledger.jsonl"));
+  const verdicts = ledger.filter((e) => e.kind === "verdict").map((e) => e.data);
+  const resumed = ledger.filter((e) => e.kind === "resumed").length;
+  const ready = verdicts.filter((v) => v.decision === "ready-for-human-review");
+  const out = [
+    `# Ratchet report: ${dir.split(/[\\/]/).pop()}`, "",
+    `- Jobs: ${meta.jobs.length} (${["flaky", "speed", "types"].map((k) => `${meta.jobs.filter((j) => j.kind === k).length} ${k}`).join(", ")})`,
+    `- Patches ready for a human to review: ${ready.length} of ${verdicts.length} decided. Nothing was merged.`,
+    `- Resumed after a stop: ${resumed} time(s)`,
+    `- Ledger: ${chain.ok ? `intact, ${chain.entries} entries, head ${chain.head.slice(0, 12)}` : `BROKEN at entry ${chain.brokenAt}`}`, ""
+  ];
+  for (const kind of ["flaky", "speed", "types"]) {
+    const rows = verdicts.filter((v) => v.kind === kind);
+    if (!rows.length) continue;
+    out.push(`## ${{ flaky: "Flaky ratchet: failures under load", speed: "Speed ratchet: seconds per file", types: "Type ratchet: loose any" }[kind]}`, "");
+    for (const v of rows) {
+      out.push(`### ${v.file}: ${v.decision === "ready-for-human-review" ? "READY FOR REVIEW" : "REJECTED"}`, `- ${line(v)}`, `- changed lines: ${v.changedLines ?? 0}`);
+      if (v.reasons?.length) out.push(`- why it was rejected: ${v.reasons.join("; ")}`);
+      if (v.decision === "ready-for-human-review") out.push(`- patch: patches/${kind}-${v.file.replace(/\.(d\.ts|js)$/, "")}.patch`);
+      out.push("");
+    }
+  }
+  const pending = meta.jobs.filter((j) => !verdicts.some((v) => v.kind === j.kind && v.file === j.file));
+  if (pending.length) out.push("## Not finished", "", ...pending.map((j) => `- ${j.kind}: ${j.file}`), "");
+  const md = out.join("\n");
+  writeFileSync(join(dir, "ratchet-report.md"), md);
+  return md;
+}
+
+export const isInvestigation = (dir) => existsSync(join(dir, "investigation.json"));
+export const listInvestigations = (runsDir) => (existsSync(runsDir) ? readdirSync(runsDir).filter((d) => d.startsWith("investigate-")).sort() : []);

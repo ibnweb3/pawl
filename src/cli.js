@@ -5,6 +5,7 @@ import { verifyLedger } from "./ledger.js";
 import { runShift } from "./shift.js";
 import { writeReport } from "./report.js";
 import { pickJobs, runInvestigation } from "./investigate.js";
+import { isInvestigation, writeRatchetReport } from "./ratchet-report.js";
 
 const [cmd, ...rest] = process.argv.slice(2);
 const arg = (name, fallback) => { const i = rest.indexOf(`--${name}`); return i >= 0 ? rest[i + 1] : fallback; };
@@ -36,7 +37,7 @@ if (cmd === "start") {
   await runInvestigation(dir, { resume: !fresh });
 } else if (cmd === "report") {
   const dir = arg("dir") ?? latest();
-  console.log(writeReport(dir));
+  console.log(isInvestigation(dir) ? writeRatchetReport(dir) : writeReport(dir));
 } else if (cmd === "verify-ledger") {
   const dir = arg("dir") ?? latest();
   console.log(JSON.stringify(verifyLedger(join(dir, "ledger.jsonl"))));
