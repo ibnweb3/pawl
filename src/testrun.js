@@ -14,8 +14,7 @@ export function runTestFile(target, file, { timeoutMs = 120_000 } = {}) {
     const timer = setTimeout(() => {
       timedOut = true;
       // kill the whole tree: node --test spawns a child per file
-      // NOSONAR S4036: resolved from the user's PATH on purpose (git/npm/taskkill are not bundled).
-      spawnSync("taskkill", ["/pid", String(child.pid), "/T", "/F"], { stdio: "ignore" });
+      spawnSync("taskkill", ["/pid", String(child.pid), "/T", "/F"], { stdio: "ignore" }); // NOSONAR S4036 - git, npm and taskkill are resolved from the user's PATH on purpose
     }, timeoutMs);
     child.on("close", (code) => {
       clearTimeout(timer);

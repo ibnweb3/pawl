@@ -40,7 +40,7 @@ export function pickJobs(surveyDir, { flaky = 3, speed = 3, types = 3 } = {}) {
   decl.slice(0, types).forEach(([f]) => jobs.push({ kind: "types", file: f }));
   return jobs;
 }
-function readdirSyncSafe(dir) { try { return execFileSync("cmd", ["/c", "dir", "/b", dir], { encoding: "utf8" }).split(/\r?\n/).filter(Boolean); } catch { return []; } }
+function readdirSyncSafe(dir) { try { return execFileSync("cmd", ["/c", "dir", "/b", dir], { encoding: "utf8" }).split(/\r?\n/).filter(Boolean); } catch { return []; } } // NOSONAR S4036 - git, npm and taskkill are resolved from the user's PATH on purpose
 
 // ---- measuring ----------------------------------------------------------------------------------------------
 async function hammer(cwd, file, runs, load) {
@@ -62,11 +62,9 @@ async function timeFile(cwd, file, runs) {
 function makeWorktree(job) {
   const id = jobId(job), wt = join(WORKTREES, id);
   if (existsSync(wt)) { 
-    // NOSONAR S4036: resolved from the user's PATH on purpose (git/npm/taskkill are not bundled).
-    spawnSync("git", ["-C", TARGET, "worktree", "remove", "--force", wt], { stdio: "ignore" }); rmSync(wt, { recursive: true, force: true }); }
+    spawnSync("git", ["-C", TARGET, "worktree", "remove", "--force", wt], { stdio: "ignore" }); rmSync(wt, { recursive: true, force: true }); } // NOSONAR S4036 - git, npm and taskkill are resolved from the user's PATH on purpose
   mkdirSync(WORKTREES, { recursive: true });
-  // NOSONAR S4036: resolved from the user's PATH on purpose (git/npm/taskkill are not bundled).
-  execFileSync("git", ["-C", TARGET, "worktree", "add", "-B", `nightshift/${id}`, wt, "HEAD"], { stdio: "ignore" });
+  execFileSync("git", ["-C", TARGET, "worktree", "add", "-B", `nightshift/${id}`, wt, "HEAD"], { stdio: "ignore" }); // NOSONAR S4036 - git, npm and taskkill are resolved from the user's PATH on purpose
   symlinkSync(join(TARGET, "node_modules"), join(wt, "node_modules"), "junction");
   return wt;
 }
@@ -166,7 +164,7 @@ export function investigateTools(dir) {
       execute: memo("verify", async (job) => {
         const fix = load(stepFile("fix", job)), m = load(stepFile("measure", job));
         if (!fix || fix.skipped) return { ...job, decision: "no-patch", reasons: ["nothing was proposed"] };
-        const git = (...a) => execFileSync("git", ["-C", fix.worktree, ...a], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+        const git = (...a) => execFileSync("git", ["-C", fix.worktree, ...a], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 }); // NOSONAR S4036 - git, npm and taskkill are resolved from the user's PATH on purpose
         const path = job.kind === "types" ? `types/${job.file}` : `test/${job.file}`;
         const judged = judgeDiff(job.file, git("diff", "--numstat"), git("diff"), { kind: job.kind, path });
         const evidence = {};
@@ -182,8 +180,7 @@ export function investigateTools(dir) {
         if (judged.ok && job.kind === "types") {
           evidence.anyAfter = countAnyInFile(join(fix.worktree, "types", job.file));
           if (evidence.anyAfter >= m.anyCount) judged.reasons.push(`any count did not go down (${m.anyCount} to ${evidence.anyAfter})`);
-          // NOSONAR S4036: resolved from the user's PATH on purpose (git/npm/taskkill are not bundled).
-          const t = spawnSync("npm", ["run", "-s", "test:typescript"], { cwd: fix.worktree, shell: true, encoding: "utf8", timeout: 10 * 60_000 });
+          const t = spawnSync("npm", ["run", "-s", "test:typescript"], { cwd: fix.worktree, shell: true, encoding: "utf8", timeout: 10 * 60_000 }); // NOSONAR S4036 - git, npm and taskkill are resolved from the user's PATH on purpose
           evidence.typeTests = t.status === 0 ? "pass" : "fail";
           if (t.status !== 0) judged.reasons.push("the project's type tests (tsd and tsc) fail");
         }
