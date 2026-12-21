@@ -4,10 +4,10 @@
 //   types  how many loose `any` a type declaration file has  (verifier: tsd + tsc still pass, `any` count strictly lower)
 // Three roles hand work along: a measurer (code), a fixer (Tirion, in an isolated git worktree), a verifier (code).
 // The model only proposes. Nothing merges automatically: a patch that passes is written out for a human.
-import { spawn, spawnSync, execFileSync } from "node:child_process";
+import { spawnSync, execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { AgentWorkflowRunner, OmegaRuntime, ProviderRegistry, ToolRegistry, defineWorkflow, inputStep, outputStep, tool, toolStep } from "@future-agi/omega-core";
+import { AgentWorkflowRunner, CommandSubagentRunner, InMemoryTraceSink, LocalSandbox, OmegaRuntime, ProviderRegistry, ToolRegistry, createShellSubagentProfile, defineWorkflow, inputStep, outputStep, tool, toolStep } from "@future-agi/omega-core";
 import { TARGET, TEST_GLOB_DIR } from "./config.js";
 import { appendLedger } from "./ledger.js";
 import { flakeStats, loadRounds } from "./analyze.js";
@@ -68,15 +68,21 @@ function makeWorktree(job) {
   return wt;
 }
 
-function runTirion(cwd, prompt, logFile) {
-  return new Promise((done) => {
-    const child = spawn(TIRION, ["--cd", cwd, "--prompt", prompt, "--prompt-permission-mode", "auto-approve-ask"], { stdio: ["ignore", "pipe", "pipe"] });
-    let out = "";
-    child.stdout.on("data", (d) => (out += d));
-    child.stderr.on("data", (d) => (out += d));
-    const timer = setTimeout(() => spawnSync("taskkill", ["/pid", String(child.pid), "/T", "/F"], { stdio: "ignore" }), LIMITS.fixTimeoutMs);
-    child.on("close", (code) => { clearTimeout(timer); writeFileSync(logFile, out); done({ code, tail: out.slice(-800) }); });
+// Tirion runs as a supervised Omega subagent: a sandbox that passes through only what it needs (no secrets in
+// the environment; its provider key lives in Tirion's own protected store), a hard time limit, and a trace of
+// the delegation that is copied into the ledger. The task goes in on stdin, the answer comes back on stdout.
+async function runTirion(cwd, prompt, logFile, ledger, id) {
+  const e = process.env;
+  const profile = createShellSubagentProfile({
+    id: "tirion-fixer", name: "Tirion fixer", command: TIRION, args: ["--cd", cwd, "--prompt-permission-mode", "auto-approve-ask"],
+    env: { LOCALAPPDATA: e.LOCALAPPDATA, APPDATA: e.APPDATA, USERPROFILE: e.USERPROFILE, SystemRoot: e.SystemRoot, TEMP: e.TEMP, TMP: e.TMP },
+    timeoutMs: LIMITS.fixTimeoutMs
   });
+  const trace = new InMemoryTraceSink();
+  const result = await new CommandSubagentRunner().run({ task: prompt, profile, sandbox: new LocalSandbox({ mode: "local", root: cwd, inheritEnv: false }), trace, parent: { agentId: "lead" } });
+  writeFileSync(logFile, `${result.stdout ?? ""}\n${result.stderr ?? ""}`);
+  appendLedger(ledger, "subagent", { job: id, status: result.status, exit: result.exitCode, events: trace.events.map((x) => x.type ?? x.kind) });
+  return { code: result.exitCode, tail: (result.stdout ?? "").slice(-800) };
 }
 
 export function fixPrompt(job, m) {
@@ -115,7 +121,10 @@ export function judgeDiff(file, numstat, diffText, { kind = "flaky", path = `tes
   if (added.some((l) => /\.skip\(|\bskip\s*:|\btodo\s*:|@ts-ignore|@ts-expect-error/i.test(l))) reasons.push("adds a skip, todo or ts-ignore");
   if (kind === "flaky" && added.some((l) => /\bretr(y|ies)\b/i.test(l))) reasons.push("adds a retry");
   if (kind !== "types" && removed.filter((l) => ASSERTION.test(l)).length > added.filter((l) => ASSERTION.test(l)).length) reasons.push("removes more assertions than it adds");
-  if (kind === "types" && added.some((l) => /\bas any\b|<any>|:\s*any\b|\bany\[\]|\bany\b\s*[|&,>)]/.test(l))) reasons.push("adds an any");
+  if (kind === "types") {
+    const anys = (lines) => lines.reduce((n, l) => n + (l.match(/\bany\b/g) ?? []).length, 0);
+    if (added.some((l) => /\bas any\b|<any>/.test(l)) || anys(added) > anys(removed)) reasons.push("adds an any");
+  }
   if (kind === "flaky" && added.length && added.length === removed.length && shapeOf(added) === shapeOf(removed)) reasons.push("only changes numbers: a longer wait narrows the race, it does not remove it");
   if (kind === "speed" && added.length && added.length === removed.length && shapeOf(added) === shapeOf(removed)) {
     const before = removed.flatMap(numbersOf), after = added.flatMap(numbersOf);
@@ -146,7 +155,7 @@ export function investigateTools(dir) {
         if (job.kind === "flaky" && !m.fails) { appendLedger(ledger, "fix_skipped", { job: jobId(job), reason: "did not fail in the measuring runs" }); return { ...job, skipped: true }; }
         const wt = makeWorktree(job);
         appendLedger(ledger, "fix_started", { job: jobId(job), worktree: wt, model: "tirion" });
-        const t = await runTirion(wt, fixPrompt(job, m), join(dir, "steps", `tirion-${jobId(job)}.log`));
+        const t = await runTirion(wt, fixPrompt(job, m), join(dir, "steps", `tirion-${jobId(job)}.log`), ledger, jobId(job));
         appendLedger(ledger, "fix_finished", { job: jobId(job), exit: t.code });
         return { ...job, worktree: wt, exit: t.code, summary: t.tail };
       }) }),

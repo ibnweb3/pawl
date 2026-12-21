@@ -78,3 +78,9 @@ test("speed: the word retry is fine in a speed patch, but not in a flaky one", (
   assert.equal(judgeDiff(FILE, "1\t0\ttest/pool.js", diff(line), { kind: "speed" }).ok, true);
   assert.equal(judgeDiff(FILE, "1\t0\ttest/pool.js", diff(line), { kind: "flaky" }).ok, false);
 });
+
+test("types: converting several any and keeping one is accepted", () => {
+  const del = ["  a (x: any): void", "  b (y: any): void", "  c (z: any, w: any): void"];
+  const add = ["  a (x: Req): void", "  b (y: Req): void", "  c (z: Req, w: Record<string, any>): void"];
+  assert.equal(judgeDiff("x.d.ts", "3\t3\ttypes/x.d.ts", typesDiff(add, del), TYPES).ok, true);
+});
