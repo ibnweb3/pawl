@@ -18,7 +18,7 @@ export function runTestFile(target, file, { timeoutMs = 120_000 } = {}) {
     }, timeoutMs);
     child.on("close", (code) => {
       clearTimeout(timer);
-      resolve({ file: basename(file), ok: code === 0 && !timedOut, timedOut, code, ms: Date.now() - started, failed: timedOut ? [] : parseTap(out), tail: code === 0 ? "" : out.slice(-1500) });
+      resolve({ file: basename(file), ok: code === 0 && !timedOut, timedOut, code, ms: Date.now() - started, failed: timedOut ? [] : parseTap(out), passed: (out.match(/^\s*ok \d+ - (?!.*# (SKIP|TODO))/gm) ?? []).length, tail: code === 0 ? "" : out.slice(-1500) });
     });
   });
 }

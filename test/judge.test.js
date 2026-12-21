@@ -47,3 +47,34 @@ test("a patch that replaces a wait with an event is accepted", () => {
   const r = judgeDiff(FILE, "1\t1\ttest/pool.js", diff(["await once(socket, 'close')"], ["await new Promise(resolve => setTimeout(resolve, 10))"]));
   assert.equal(r.ok, true);
 });
+
+const typesDiff = (add, del = []) => ["--- a/types/x.d.ts", "+++ b/types/x.d.ts", ...del.map((l) => `-${l}`), ...add.map((l) => `+${l}`)].join("\n");
+const TYPES = { kind: "types", path: "types/x.d.ts" };
+
+test("types: replacing any with unknown is accepted", () => {
+  assert.equal(judgeDiff("x.d.ts", "1\t1\ttypes/x.d.ts", typesDiff(["  body: unknown"], ["  body: any"]), TYPES).ok, true);
+});
+
+test("types: adding an any, as any or ts-ignore is refused", () => {
+  for (const line of ["  body: any", "const a = b as any", "// @ts-ignore"]) {
+    assert.equal(judgeDiff("x.d.ts", "1\t0\ttypes/x.d.ts", typesDiff([line]), TYPES).ok, false, line);
+  }
+});
+
+test("types: touching another declaration file is refused", () => {
+  assert.equal(judgeDiff("x.d.ts", "1\t1\ttypes/y.d.ts", typesDiff(["a"], ["b"]), TYPES).ok, false);
+});
+
+test("speed: a shorter wait is accepted but a longer one is refused", () => {
+  const speed = { kind: "speed" };
+  const shorter = judgeDiff(FILE, "1\t1\ttest/pool.js", diff(["await sleep(100)"], ["await sleep(1000)"]), speed);
+  const longer = judgeDiff(FILE, "1\t1\ttest/pool.js", diff(["await sleep(2000)"], ["await sleep(1000)"]), speed);
+  assert.equal(shorter.ok, true);
+  assert.equal(longer.ok, false);
+});
+
+test("speed: the word retry is fine in a speed patch, but not in a flaky one", () => {
+  const line = ["const retryOptions = { maxRetries: 2 }"];
+  assert.equal(judgeDiff(FILE, "1\t0\ttest/pool.js", diff(line), { kind: "speed" }).ok, true);
+  assert.equal(judgeDiff(FILE, "1\t0\ttest/pool.js", diff(line), { kind: "flaky" }).ok, false);
+});
