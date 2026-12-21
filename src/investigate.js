@@ -63,7 +63,7 @@ export function fixPrompt(file, repro) {
     `Failing test(s): ${tests}`,
     "Last failure output:", repro.sampleTail.slice(-1500), "",
     "Find the cause and fix the flakiness with the smallest change you can.",
-    "Rules: edit only that one test file. Do not change the library code. Do not delete or weaken assertions, do not add skip, todo or retry, and do not just raise a timeout without removing the race. Do not run the full test suite; you may run just this file with `node --test test/" + file + "`. Reply with one sentence: what the race was and how you removed it."
+    "Rules: edit only that one test file. Do not change the library code. Do not delete or weaken assertions, do not add skip, todo or retry. Do NOT fix it by making a sleep or timeout longer: wait for the actual event or condition instead (for example await a close, listening or drain event, or poll for the state), because a longer wait only makes the failure rarer. Do not run the full test suite; you may run just this file with `node --test test/" + file + "`. Reply with one sentence: what the race was and how you removed it."
   ].join("\n");
 }
 
@@ -80,6 +80,9 @@ export function judgeDiff(file, numstat, diffText) {
   if (added.some((l) => /\.skip\(|\bskip\s*:|\btodo\s*:|\bretr(y|ies)\b/i.test(l))) reasons.push("adds a skip, todo or retry");
   const assertion = /\b(assert|t\.(equal|strictEqual|deepStrictEqual|ok|throws|rejects|doesNotThrow|match))\b/;
   if (removed.filter((l) => assertion.test(l)).length > added.filter((l) => assertion.test(l)).length) reasons.push("removes more assertions than it adds");
+  // A patch that only changes numbers (a longer sleep, a bigger timeout) makes the race rarer, it does not remove it.
+  const shape = (lines) => lines.map((l) => l.slice(1).replace(/\d+(\.\d+)?/g, "#").trim()).sort().join("\n");
+  if (added.length && added.length === removed.length && shape(added) === shape(removed)) reasons.push("only changes numbers: a longer wait narrows the race, it does not remove it");
   return { ok: reasons.length === 0, reasons, changedLines: changed };
 }
 

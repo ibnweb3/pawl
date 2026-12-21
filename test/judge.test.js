@@ -36,3 +36,14 @@ test("a very large change is refused", () => {
   const r = judgeDiff(FILE, "200\t0\ttest/pool.js", diff(["x"]));
   assert.equal(r.ok, false);
 });
+
+test("a patch that only lengthens a wait is refused", () => {
+  const r = judgeDiff(FILE, "1\t1\ttest/pool.js", diff(["await new Promise(resolve => setTimeout(resolve, 50))"], ["await new Promise(resolve => setTimeout(resolve, 10))"]));
+  assert.equal(r.ok, false);
+  assert.match(r.reasons.join(), /only changes numbers/);
+});
+
+test("a patch that replaces a wait with an event is accepted", () => {
+  const r = judgeDiff(FILE, "1\t1\ttest/pool.js", diff(["await once(socket, 'close')"], ["await new Promise(resolve => setTimeout(resolve, 10))"]));
+  assert.equal(r.ok, true);
+});
