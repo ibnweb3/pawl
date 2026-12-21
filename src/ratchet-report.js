@@ -24,8 +24,12 @@ export function writeRatchetReport(dir) {
     `- Jobs: ${meta.jobs.length} (${["flaky", "speed", "types"].map((k) => `${meta.jobs.filter((j) => j.kind === k).length} ${k}`).join(", ")})`,
     `- Patches ready for a human to review: ${ready.length} of ${verdicts.length} decided. Nothing was merged.`,
     `- Resumed after a stop: ${resumed} time(s)`,
-    `- Ledger: ${chain.ok ? `intact, ${chain.entries} entries, head ${chain.head.slice(0, 12)}` : `BROKEN at entry ${chain.brokenAt}`}`, ""
+    `- Ledger: ${chain.ok ? `intact, ${chain.entries} entries, head ${chain.head.slice(0, 12)}` : `BROKEN at entry ${chain.brokenAt}`}`
   ];
+  if (meta.triage) {
+    out.push(`- Job order: chosen by ${meta.triage.source}: ${meta.triage.reason}`);
+  }
+  out.push("");
   for (const kind of ["flaky", "speed", "types"]) {
     const rows = verdicts.filter((v) => v.kind === kind);
     if (!rows.length) continue;
@@ -33,12 +37,34 @@ export function writeRatchetReport(dir) {
     for (const v of rows) {
       out.push(`### ${v.file}: ${v.decision === "ready-for-human-review" ? "READY FOR REVIEW" : "REJECTED"}`, `- ${line(v)}`, `- changed lines: ${v.changedLines ?? 0}`);
       if (v.reasons?.length) out.push(`- why it was rejected: ${v.reasons.join("; ")}`);
+      const after = v.after || {};
+      if (after.review) {
+        const rev = after.review;
+        if (Array.isArray(rev.concerns) && rev.concerns.length > 0) {
+          out.push(`- reviewer (advice only, ${rev.risk ?? "unknown"} risk): ${rev.concerns[0]}`);
+        }
+      }
+      if (after.sonar) {
+        const sonar = after.sonar;
+        if (sonar.ok) {
+          out.push(`- SonarQube pull request #${sonar.pr}: no new issues`);
+        } else {
+          out.push(`- SonarQube pull request #${sonar.pr}: new issues found`);
+        }
+      }
       if (v.decision === "ready-for-human-review") out.push(`- patch: patches/${kind}-${v.file.replace(/\.(d\.ts|js)$/, "")}.patch`);
       out.push("");
     }
   }
   const pending = meta.jobs.filter((j) => !verdicts.some((v) => v.kind === j.kind && v.file === j.file));
   if (pending.length) out.push("## Not finished", "", ...pending.map((j) => `- ${j.kind}: ${j.file}`), "");
+  const summaryPath = join(dir, "summary.txt");
+  if (existsSync(summaryPath)) {
+    const summaryText = readFileSync(summaryPath, "utf8").trim();
+    if (summaryText) {
+      out.push("## Summary (written by a model, numbers checked by code)", "", summaryText, "");
+    }
+  }
   const md = out.join("\n");
   writeFileSync(join(dir, "ratchet-report.md"), md);
   return md;

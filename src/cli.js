@@ -1,11 +1,12 @@
 import { existsSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { ROOT, TARGET } from "./config.js";
-import { verifyLedger } from "./ledger.js";
+import { verifyLedger, readLedger } from "./ledger.js";
 import { runShift } from "./shift.js";
 import { writeReport } from "./report.js";
 import { pickJobs, runInvestigation } from "./investigate.js";
 import { isInvestigation, writeRatchetReport } from "./ratchet-report.js";
+import { triage, scribe } from "./agents.js";
 
 const [cmd, ...rest] = process.argv.slice(2);
 const arg = (name, fallback) => { const i = rest.indexOf(`--${name}`); return i >= 0 ? rest[i + 1] : fallback; };
@@ -27,14 +28,32 @@ if (cmd === "start") {
   console.log(`resuming ${dir}`);
   await runShift(dir, { resume: true });
 } else if (cmd === "investigate") {
+  try {
+    process.loadEnvFile();
+  } catch {}
   const surveyDir = arg("survey") ?? latest();
   const jobs = arg("jobs") ? arg("jobs").split(",").map((j) => { const [kind, file] = j.split(":"); return { kind, file }; }) : pickJobs(surveyDir, { flaky: Number(arg("flaky", "3")), speed: Number(arg("speed", "3")), types: Number(arg("types", "3")) });
   const dir = arg("dir") ?? join(runsDir, `investigate-${new Date().toISOString().replace(/[:.]/g, "-")}`);
   const fresh = !existsSync(join(dir, "investigation.json"));
   mkdirSync(dir, { recursive: true });
-  if (fresh) writeFileSync(join(dir, "investigation.json"), JSON.stringify({ surveyDir, jobs }, null, 2));
-  console.log(`ratchets: ${jobs.map((j) => `${j.kind}:${j.file}`).join(", ")} in ${dir}`);
+  let triageResult = null;
+  let reorderedJobs = jobs;
+  if (fresh) {
+    triageResult = await triage(jobs.map(j => ({ id: `${j.kind}:${j.file}`, kind: j.kind, file: j.file, evidence: j.evidence ?? "" })));
+    if (triageResult && Array.isArray(triageResult.order)) {
+      const orderMap = new Map(jobs.map(j => [`${j.kind}:${j.file}`, j]));
+      reorderedJobs = triageResult.order.map(id => orderMap.get(id)).filter(Boolean);
+    }
+    writeFileSync(join(dir, "investigation.json"), JSON.stringify({ surveyDir, jobs: reorderedJobs, triage: triageResult ? { reason: triageResult.reason, source: triageResult.source } : undefined }, null, 2));
+  }
+  console.log(`ratchets: ${reorderedJobs.map((j) => `${j.kind}:${j.file}`).join(", ")} in ${dir}`);
   await runInvestigation(dir, { resume: !fresh });
+  const verdicts = readLedger(join(dir, "ledger.jsonl")).filter((e) => e.kind === "verdict").map((e) => e.data);
+  const scribeText = await scribe(verdicts);
+  if (scribeText && scribeText.trim() !== "") {
+    writeFileSync(join(dir, "summary.txt"), scribeText, "utf8");
+  }
+  writeRatchetReport(dir);
 } else if (cmd === "report") {
   const dir = arg("dir") ?? latest();
   console.log(isInvestigation(dir) ? writeRatchetReport(dir) : writeReport(dir));

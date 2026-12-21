@@ -13,6 +13,9 @@ import { appendLedger } from "./ledger.js";
 import { flakeStats, loadRounds } from "./analyze.js";
 import { runPool, runTestFile } from "./testrun.js";
 import { countAnyInFile } from "./typecount.js";
+import { sonarGate } from "./sonar-gate.js";
+import { review } from "./agents.js";
+import { fileURLToPath } from "node:url";
 
 const TIRION = process.env.NS_TIRION ?? join(process.env.LOCALAPPDATA ?? "", "Programs", "tirion", "tirion.exe");
 const WORKTREES = resolve(TARGET, "..", "undici-wt");
@@ -135,11 +138,37 @@ export function judgeDiff(file, numstat, diffText, { kind = "flaky", path = `tes
 }
 
 // ---- the workflow --------------------------------------------------------------------------------------------
-export function investigateTools(dir) {
-  const ledger = join(dir, "ledger.jsonl");
+export async function secondOpinion({ job, id, diffText, before, after, repoDir, ledger }, { gate = sonarGate, reviewer = review, useSonar = false } = {}) {
+  const reasons = [];
+  const evidence = {};
+  if (useSonar) {
+    try {
+      const result = await gate({ job: id, name: job.file, before, after, repoDir });
+      if (!result.ok) {
+        reasons.push("SonarQube: " + (result.reason ?? "new issues: " + (result.introduced ?? []).map(i => i.rule).join(", ")));
+      }
+      evidence.sonar = result;
+    } catch (error) {
+      reasons.push("SonarQube check could not run: " + error.message);
+      evidence.sonar = { error: error.message };
+    }
+  }
+  try {
+    const rev = await reviewer({ kind: job.kind, file: job.file }, diffText);
+    evidence.review = rev;
+  } catch (e) {
+    // ignore
+  }
+  return { reasons, evidence };
+}
+
+export function investigateTools(dir, deps = {}) {
+  const gate = deps.sonarGate ?? sonarGate;
+  const reviewer = deps.review ?? review;
+  const ledger = dir ? join(dir, "ledger.jsonl") : null;
   const stepFile = (kind, job) => join(dir, "steps", `${kind}-${jobId(job)}.json`);
   const memo = (kind, fn) => async (job) => { const f = stepFile(kind, job); const done = load(f); if (done) return done; const r = await fn(job); save(f, r); return r; };
-  mkdirSync(join(dir, "steps"), { recursive: true });
+  if (dir) mkdirSync(join(dir, "steps"), { recursive: true });
   return [
     tool({ name: "measure", description: "Record the number this ratchet is meant to lower.", inputSchema: { kind: "string", file: "string" },
       execute: memo("measure", async (job) => {
@@ -147,17 +176,17 @@ export function investigateTools(dir) {
         if (job.kind === "flaky") m = await hammer(TARGET, job.file, LIMITS.reproRuns, LIMITS.load);
         else if (job.kind === "speed") m = await timeFile(TARGET, job.file, LIMITS.speedRuns);
         else m = { anyCount: countAnyInFile(join(TARGET, "types", job.file)) };
-        appendLedger(ledger, "measured", { job: jobId(job), ...m, sampleTail: undefined });
+        if (ledger) appendLedger(ledger, "measured", { job: jobId(job), ...m, sampleTail: undefined });
         return { ...job, ...m };
       }) }),
     tool({ name: "propose_fix", description: "Ask Tirion to improve the number, in an isolated git worktree.", inputSchema: { kind: "string", file: "string" },
       execute: memo("fix", async (job) => {
         const m = load(stepFile("measure", job));
-        if (job.kind === "flaky" && !m.fails) { appendLedger(ledger, "fix_skipped", { job: jobId(job), reason: "did not fail in the measuring runs" }); return { ...job, skipped: true }; }
+        if (job.kind === "flaky" && !m.fails) { if (ledger) appendLedger(ledger, "fix_skipped", { job: jobId(job), reason: "did not fail in the measuring runs" }); return { ...job, skipped: true }; }
         const wt = makeWorktree(job);
-        appendLedger(ledger, "fix_started", { job: jobId(job), worktree: wt, model: "tirion" });
+        if (ledger) appendLedger(ledger, "fix_started", { job: jobId(job), worktree: wt, model: "tirion" });
         const t = await runTirion(wt, fixPrompt(job, m), join(dir, "steps", `tirion-${jobId(job)}.log`), ledger, jobId(job));
-        appendLedger(ledger, "fix_finished", { job: jobId(job), exit: t.code });
+        if (ledger) appendLedger(ledger, "fix_finished", { job: jobId(job), exit: t.code });
         return { ...job, worktree: wt, exit: t.code, summary: t.tail };
       }) }),
     tool({ name: "verify", description: "Decide, in code, whether the proposed patch is acceptable.", inputSchema: { kind: "string", file: "string" },
@@ -184,10 +213,18 @@ export function investigateTools(dir) {
           evidence.typeTests = t.status === 0 ? "pass" : "fail";
           if (t.status !== 0) judged.reasons.push("the project's type tests (tsd and tsc) fail");
         }
+        if (judged.reasons.length === 0) {
+          const beforeContent = readFileSync(join(TARGET, path), "utf8");
+          const afterContent = readFileSync(join(fix.worktree, path), "utf8");
+          const repoDir = fileURLToPath(new URL("..", import.meta.url));
+          const so = await secondOpinion({ job, id: jobId(job), diffText: git("diff"), before: beforeContent, after: afterContent, repoDir, ledger }, { gate, reviewer, useSonar: process.env.PAWL_SONAR === "1" });
+          judged.reasons.push(...so.reasons);
+          Object.assign(evidence, so.evidence);
+        }
         const ok = judged.reasons.length === 0;
-        if (ok) { mkdirSync(join(dir, "patches"), { recursive: true }); writeFileSync(join(dir, "patches", `${jobId(job)}.patch`), git("diff")); }
+        if (ok && dir) { mkdirSync(join(dir, "patches"), { recursive: true }); writeFileSync(join(dir, "patches", `${jobId(job)}.patch`), git("diff")); }
         const result = { ...job, decision: ok ? "ready-for-human-review" : "rejected", reasons: judged.reasons, changedLines: judged.changedLines, before: { ...m, tests: undefined, sampleTail: undefined, allMs: undefined }, after: { ...evidence, after: evidence.after && { ...evidence.after, tests: undefined, sampleTail: undefined, allMs: undefined }, stable: evidence.stable && { runs: evidence.stable.runs, fails: evidence.stable.fails } } };
-        appendLedger(ledger, "verdict", result);
+        if (ledger) appendLedger(ledger, "verdict", result);
         return result;
       }) })
   ];
