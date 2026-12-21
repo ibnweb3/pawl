@@ -74,7 +74,7 @@ test("speed: a shorter wait is accepted but a longer one is refused", () => {
 });
 
 test("speed: the word retry is fine in a speed patch, but not in a flaky one", () => {
-  const line = ["const retryOptions = { maxRetries: 2 }"];
+  const line = ["// retry the request once"];
   assert.equal(judgeDiff(FILE, "1\t0\ttest/pool.js", diff(line), { kind: "speed" }).ok, true);
   assert.equal(judgeDiff(FILE, "1\t0\ttest/pool.js", diff(line), { kind: "flaky" }).ok, false);
 });
