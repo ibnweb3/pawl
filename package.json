@@ -1,7 +1,7 @@
 {
-  "name": "nightshift-flaky-doctor",
+  "name": "pawl",
   "version": "0.1.0",
-  "description": "Overnight flaky-test doctor: Omega agents measure, reproduce and (with a human in the loop) fix flaky tests; the merge decision is code, not a model.",
+  "description": "Pawl: an overnight crew with three ratchets (flaky tests, test speed, loose any types). Tirion proposes patches, code decides, a hash-chained ledger records everything.",
   "type": "module",
   "license": "Apache-2.0",
   "scripts": {
