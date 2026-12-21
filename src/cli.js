@@ -4,6 +4,7 @@ import { ROOT, TARGET } from "./config.js";
 import { verifyLedger } from "./ledger.js";
 import { runShift } from "./shift.js";
 import { writeReport } from "./report.js";
+import { pickSuspects, runInvestigation } from "./investigate.js";
 
 const [cmd, ...rest] = process.argv.slice(2);
 const arg = (name, fallback) => { const i = rest.indexOf(`--${name}`); return i >= 0 ? rest[i + 1] : fallback; };
@@ -24,6 +25,15 @@ if (cmd === "start") {
   if (!dir) throw new Error("no shift to resume");
   console.log(`resuming ${dir}`);
   await runShift(dir, { resume: true });
+} else if (cmd === "investigate") {
+  const surveyDir = arg("survey") ?? latest();
+  const files = arg("files") ? arg("files").split(",") : pickSuspects(surveyDir, Number(arg("top", "3"))).map((s) => s.file);
+  const dir = arg("dir") ?? join(runsDir, `investigate-${new Date().toISOString().replace(/[:.]/g, "-")}`);
+  const fresh = !existsSync(join(dir, "investigation.json"));
+  mkdirSync(dir, { recursive: true });
+  if (fresh) writeFileSync(join(dir, "investigation.json"), JSON.stringify({ surveyDir, files }, null, 2));
+  console.log(`investigating ${files.join(", ")} in ${dir}`);
+  await runInvestigation(dir, { resume: !fresh });
 } else if (cmd === "report") {
   const dir = arg("dir") ?? latest();
   console.log(writeReport(dir));

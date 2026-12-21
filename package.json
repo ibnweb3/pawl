@@ -9,7 +9,7 @@
     "resume": "node src/cli.js resume",
     "report": "node src/cli.js report",
     "verify": "node src/cli.js verify-ledger",
-    "test": "node --test test/"
+    "test": "node --test \"test/*.test.js\""
   },
   "dependencies": {
     "@future-agi/omega-core": "1.8.3",
