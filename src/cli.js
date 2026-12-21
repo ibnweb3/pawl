@@ -1,0 +1,35 @@
+import { existsSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { ROOT, TARGET } from "./config.js";
+import { verifyLedger } from "./ledger.js";
+import { runShift } from "./shift.js";
+import { writeReport } from "./report.js";
+
+const [cmd, ...rest] = process.argv.slice(2);
+const arg = (name, fallback) => { const i = rest.indexOf(`--${name}`); return i >= 0 ? rest[i + 1] : fallback; };
+const runsDir = join(ROOT, "runs");
+const latest = () => { const all = existsSync(runsDir) ? readdirSync(runsDir).filter((d) => d.startsWith("shift-")).sort() : []; return all.length ? join(runsDir, all[all.length - 1]) : null; };
+
+if (cmd === "start") {
+  const hours = Number(arg("hours", "7"));
+  const id = `shift-${new Date().toISOString().replace(/[:.]/g, "-")}`;
+  const dir = join(runsDir, id);
+  mkdirSync(join(dir, "rounds"), { recursive: true });
+  const stopAt = new Date(Date.now() + hours * 3600_000).toISOString();
+  writeFileSync(join(dir, "shift.json"), JSON.stringify({ id, hours, stopAt, rounds: Number(arg("rounds", "400")), target: TARGET.split(/[\\/]/).pop() }, null, 2));
+  console.log(`shift ${id} until ${stopAt}`);
+  await runShift(dir, { resume: false });
+} else if (cmd === "resume") {
+  const dir = arg("dir") ?? latest();
+  if (!dir) throw new Error("no shift to resume");
+  console.log(`resuming ${dir}`);
+  await runShift(dir, { resume: true });
+} else if (cmd === "report") {
+  const dir = arg("dir") ?? latest();
+  console.log(writeReport(dir));
+} else if (cmd === "verify-ledger") {
+  const dir = arg("dir") ?? latest();
+  console.log(JSON.stringify(verifyLedger(join(dir, "ledger.jsonl"))));
+} else {
+  console.log("usage: node src/cli.js start [--hours 7] [--rounds 400] | resume [--dir D] | report [--dir D] | verify-ledger [--dir D]");
+}
