@@ -5,10 +5,10 @@
 // Three roles hand work along: a measurer (code), a fixer (Tirion, in an isolated git worktree), a verifier (code).
 // The model only proposes. Nothing merges automatically: a patch that passes is written out for a human.
 import { spawnSync, execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { AgentWorkflowRunner, CommandSubagentRunner, InMemoryTraceSink, LocalSandbox, OmegaRuntime, ProviderRegistry, ToolRegistry, createShellSubagentProfile, defineWorkflow, inputStep, outputStep, tool, toolStep } from "@future-agi/omega-core";
-import { TARGET, TEST_GLOB_DIR } from "./config.js";
+import { SKIP, TARGET, TEST_GLOB_DIR } from "./config.js";
 import { appendLedger } from "./ledger.js";
 import { flakeStats, loadRounds } from "./analyze.js";
 import { runPool, runTestFile } from "./testrun.js";
@@ -46,8 +46,14 @@ export function pickJobs(surveyDir, { flaky = 3, speed = 3, types = 3 } = {}) {
 function readdirSyncSafe(dir) { try { return execFileSync("cmd", ["/c", "dir", "/b", dir], { encoding: "utf8" }).split(/\r?\n/).filter(Boolean); } catch { return []; } } // NOSONAR S4036 - git, npm and taskkill are resolved from the user's PATH on purpose
 
 // ---- measuring ----------------------------------------------------------------------------------------------
-async function hammer(cwd, file, runs, load) {
-  const results = await runPool(Array.from({ length: runs }, (_, i) => i), load, () => runTestFile(cwd, join(TEST_GLOB_DIR, file)));
+export async function hammer(cwd, file, runs, load) {
+  const targetSlots = Math.max(1, Math.min(4, load));
+  const others = (() => { try { return readdirSync(join(cwd, TEST_GLOB_DIR)); } catch { return []; } })().filter((f) => f.endsWith(".js")).filter((f) => f !== file && !SKIP[f]);
+  let done = false; let next = 0;
+  const background = Array.from({ length: others.length ? Math.max(0, load - targetSlots) : 0 }, async () => { while (!done) await runTestFile(cwd, join(TEST_GLOB_DIR, others[next++ % others.length])); });
+  let results;
+  try { results = await runPool(Array.from({ length: runs }, (_, i) => i), targetSlots, () => runTestFile(cwd, join(TEST_GLOB_DIR, file))); }
+  finally { done = true; await Promise.all(background); }
   const failing = results.filter((r) => !r.ok);
   const tests = {};
   for (const r of failing) for (const n of r.failed) tests[n] = (tests[n] ?? 0) + 1;
