@@ -1,0 +1,9 @@
+{
+  "kind": "types",
+  "file": "websocket.d.ts",
+  "callId": "tool_call_5699adcb-394a-45ad-b255-a6d653e62a69",
+  "worktree": "C:\\Users\\IBN\\Documents\\Claude\\NightShift\\target\\undici-wt\\types-websocket",
+  "base": "fa3bee44bfcd85a38dc8cc0b88fab78736cfab1f",
+  "exit": 0,
+  "summary": "I replaced each of the 10 loose `any` types in `types/websocket.d.ts` with `void` (for event listener and handler return types) or `unknown` (for generic `MessageEvent`, `MessageEventInit`, and `ErrorEventInit` data/error payloads) based on standard DOM/Node.js TypeScript definitions and test usage, and verified that all TypeScript type checks pass successfully using `tsd`.\n"
+}

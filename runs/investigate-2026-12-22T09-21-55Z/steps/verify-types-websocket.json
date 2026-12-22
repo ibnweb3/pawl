@@ -1,0 +1,28 @@
+{
+  "kind": "types",
+  "file": "websocket.d.ts",
+  "callId": "tool_call_933beecf-f91c-43e7-9669-ed518dc29dcb",
+  "decision": "ready-for-human-review",
+  "reasons": [],
+  "changedLines": 20,
+  "before": {
+    "kind": "types",
+    "file": "websocket.d.ts",
+    "callId": "tool_call_f549cc3e-396a-499f-b25c-2b77ffff92cf",
+    "anyCount": 10
+  },
+  "after": {
+    "anyAfter": 0,
+    "typeTests": "pass",
+    "review": {
+      "risk": "low",
+      "concerns": [
+        "Changing the callback signatures from returning `any` to returning `void` may cause TypeScript compilation errors in projects that relied on the previous `any` return type, especially if they used the return value of the handler.",
+        "Switching generic parameters from `any` to `unknown` (e.g., `MessageEvent<T = unknown>`) tightens type safety but may require downstream code to add explicit type assertions or generic arguments where they previously relied on implicit `any`.",
+        "The modifications affect the public type declarations (`websocket.d.ts`). Any consumer of these types must be re‑compiled to catch potential type mismatches, so a full type‑checking run is advisable after the change.",
+        "No runtime behavior is altered, but the stricter typings could surface latent bugs in existing codebases during build or IDE type checking."
+      ],
+      "source": "model"
+    }
+  }
+}

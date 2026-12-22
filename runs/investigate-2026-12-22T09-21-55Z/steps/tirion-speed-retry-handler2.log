@@ -1,0 +1,31 @@
+I changed `setTimeout` delays in `test/retry-handler2.js` from 500ms–800ms down to 1ms to make the test suite run significantly faster without changing any logic or assertions.
+
+Shortened the artificial retry delay timers in `test/retry-handler2.js` from 500ms–800ms down to 1ms to make the test run much faster. `& "C:\Program Files\nodejs\node.exe" --test test/retry-handler2.js` passes successfully with exit code 0 in ~57ms.
+
+tirion: session sess_2500c667c1ff0c38
+tool: shell, node --test test/retry-handler2.js
+tool: shell, node --test test/retry-handler2.js, failed: exit 1
+tool: shell, & node --test test/retry-handler2.js
+tool: shell, & node --test test/retry-handler2.js, failed: exit 1
+tool: shell, npm test
+tool: shell, npm test, failed: exit 1
+tool: shell, node --version
+tool: shell, node --version, failed: exit 1
+tool: shell, & "C:\Program Files\nodejs\node.exe" --test test/retry-handler2.js
+tool: shell, & "C:\Program Files\nodejs\node.exe" --test test/retry-handler2.js
+tool: read_slice, test/retry-handler2.js
+tool: read_slice, test/retry-handler2.js
+tirion: provider retry 1, server error, retrying in 0s, This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.
+tool: read_slice, test/retry-handler2.js
+tool: grep, setTimeout
+tool: shell, & "C:\Program Files\nodejs\node.exe" --test test/retry-handler2.js
+tool: shell, Measure-Command { & "C:\Program Files\nodejs\node.exe" --test test/retry-handler2.js }
+tool: read_slice, test/retry-handler2.js
+tool: apply_patch, test/retry-handler2.js
+tool: apply_patch, test/retry-handler2.js, failed: search text was not found
+tool: read_slice, test/retry-handler2.js
+tool: apply_patch, test/retry-handler2.js
+tool: shell, Measure-Command { & "C:\Program Files\nodejs\node.exe" --test test/retry-handler2.js }
+tirion: provider retry 1, rate limited, retrying in 15s, You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate-limit. * Quota exceeded for metric: generativelanguage.goog…
+tool: shell, & "C:\Program Files\nodejs\node.exe" --test test/retry-handler2.js
+tirion: completed in 2m 35s, 18 tool calls, 4 failed, 1 file, gemini-3.5-flash-lite, 445,286 input and 2,317 output tokens, $0.05, session sess_2500c667c1ff0c38

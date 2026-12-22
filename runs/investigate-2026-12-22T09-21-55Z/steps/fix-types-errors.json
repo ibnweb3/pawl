@@ -1,0 +1,9 @@
+{
+  "kind": "types",
+  "file": "errors.d.ts",
+  "callId": "tool_call_b5c85e60-bf78-4c55-8215-2b9c47fd62c3",
+  "worktree": "C:\\Users\\IBN\\Documents\\Claude\\NightShift\\target\\undici-wt\\types-errors",
+  "base": "fa3bee44bfcd85a38dc8cc0b88fab78736cfab1f",
+  "exit": 1,
+  "summary": "I replaced the 7 loose `any` types in `types/errors.d.ts` with `unknown` and more precise `Record` types to match usage in `lib/core/errors.js` and other declarations.\n\nI replaced the 7 loose `any` types in `types/errors.d.ts` with `unknown` and more precise `Record` types corresponding to the implementation shapes in `lib/core/errors.js`.\n\nI replaced all 7 loose `any` types in `types/errors.d.ts` with `unknown` and more precise `Record` types (`Record<string, unknown>`) matching the implementation in `lib/core/errors.js`. Execution checks could not be run due to PowerShell script execution policy (`AuthorizationManager check failed`) in this environment.\n"
+}

@@ -32,3 +32,26 @@ when the PC lost power. It was resumed from its checkpoint at 19:11 and ran to
 `servername-switch-while-connecting.js` failed in all 304 passes of the clean
 run. They are broken in this environment (Windows), not flaky, and Pawl reports
 them separately.
+
+## investigate-2026-12-22T09-21-55Z
+
+The first full ratchet run on real targets, with a deliberate pull-the-plug test.
+At 09:31:03 UTC the whole process tree was killed (`taskkill /T /F`) while Tirion
+was fixing the second speed job. It was restarted at 09:31:24. The ledger shows
+`resumed`, the interrupted fix starting again, and nothing finished earlier being
+redone.
+
+Read the results with these caveats, found on review after the run:
+
+- `speed-issue-4880.patch` was marked ready for review and should not have been.
+  It gets its 92% by cutting the test from 10,000 requests to 100, so the test
+  proves much less. The judge had no rule for that.
+- `summary.txt` (written by a model) says every type change passed the type
+  tests. That is false: `snapshot-agent.d.ts` failed them and was rejected. The
+  code check on the summary only looks at numbers.
+- The three flaky files never failed in their reruns, so no fix was asked for.
+  The reruns only loaded the machine with copies of the same file, which did not
+  reproduce what the overnight survey saw. The report lists them as "Not
+  finished"; "not reproduced" is what happened.
+
+The files here are left as the run wrote them.

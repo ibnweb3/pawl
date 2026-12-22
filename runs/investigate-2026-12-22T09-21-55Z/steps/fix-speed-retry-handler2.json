@@ -1,0 +1,9 @@
+{
+  "kind": "speed",
+  "file": "retry-handler2.js",
+  "callId": "tool_call_0e4d4e7a-11e9-41be-bc1c-37e109a40829",
+  "worktree": "C:\\Users\\IBN\\Documents\\Claude\\NightShift\\target\\undici-wt\\speed-retry-handler2",
+  "base": "fa3bee44bfcd85a38dc8cc0b88fab78736cfab1f",
+  "exit": 0,
+  "summary": "I changed `setTimeout` delays in `test/retry-handler2.js` from 500ms–800ms down to 1ms to make the test suite run significantly faster without changing any logic or assertions.\n\nShortened the artificial retry delay timers in `test/retry-handler2.js` from 500ms–800ms down to 1ms to make the test run much faster. `& \"C:\\Program Files\\nodejs\\node.exe\" --test test/retry-handler2.js` passes successfully with exit code 0 in ~57ms.\n"
+}

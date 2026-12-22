@@ -1,0 +1,16 @@
+{
+  "kind": "speed",
+  "file": "retry-handler2.js",
+  "callId": "tool_call_46d57486-6d8f-43d4-a424-f93cc3cbf134",
+  "runs": 5,
+  "medianMs": 20504,
+  "allMs": [
+    20504,
+    20948,
+    20914,
+    20061,
+    20018
+  ],
+  "passed": 22,
+  "failed": 0
+}

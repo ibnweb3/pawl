@@ -1,0 +1,9 @@
+{
+  "kind": "flaky",
+  "file": "sync-error-in-callback.js",
+  "callId": "tool_call_746075e9-f181-4ea9-8c22-342d2d400e4c",
+  "decision": "no-patch",
+  "reasons": [
+    "nothing was proposed"
+  ]
+}

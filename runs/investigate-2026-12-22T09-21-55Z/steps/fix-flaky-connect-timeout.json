@@ -1,0 +1,6 @@
+{
+  "kind": "flaky",
+  "file": "connect-timeout.js",
+  "callId": "tool_call_4743f711-9867-4315-85ed-7ab6ff82efb3",
+  "skipped": true
+}

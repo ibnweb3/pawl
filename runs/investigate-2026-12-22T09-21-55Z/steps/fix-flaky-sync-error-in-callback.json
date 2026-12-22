@@ -1,0 +1,6 @@
+{
+  "kind": "flaky",
+  "file": "sync-error-in-callback.js",
+  "callId": "tool_call_39dcae0a-76ce-420b-9962-97038a8dc786",
+  "skipped": true
+}

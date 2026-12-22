@@ -1,0 +1,9 @@
+{
+  "kind": "speed",
+  "file": "retry-handler.js",
+  "callId": "tool_call_55560913-f3c8-4577-8890-fa505e3409f1",
+  "worktree": "C:\\Users\\IBN\\Documents\\Claude\\NightShift\\target\\undici-wt\\speed-retry-handler",
+  "base": "fa3bee44bfcd85a38dc8cc0b88fab78736cfab1f",
+  "exit": 0,
+  "summary": "I shortened the fixed retry delays in `test/retry-handler.js` from 500ms/800ms to 10ms, making the test suite run in a fraction of a second while preserving all assertions and test logic.\n"
+}

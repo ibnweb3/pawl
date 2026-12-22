@@ -1,0 +1,45 @@
+{
+  "surveyDir": "runs/shift-2026-12-21T21-23-18-263Z",
+  "jobs": [
+    {
+      "kind": "flaky",
+      "file": "sync-error-in-callback.js"
+    },
+    {
+      "kind": "flaky",
+      "file": "h2c-client.js"
+    },
+    {
+      "kind": "flaky",
+      "file": "connect-timeout.js"
+    },
+    {
+      "kind": "speed",
+      "file": "retry-handler2.js"
+    },
+    {
+      "kind": "speed",
+      "file": "retry-handler.js"
+    },
+    {
+      "kind": "speed",
+      "file": "issue-4880.js"
+    },
+    {
+      "kind": "types",
+      "file": "snapshot-agent.d.ts"
+    },
+    {
+      "kind": "types",
+      "file": "websocket.d.ts"
+    },
+    {
+      "kind": "types",
+      "file": "errors.d.ts"
+    }
+  ],
+  "triage": {
+    "reason": "The list is ordered by the severity and impact of the issue type. Flaky tests are the most urgent because they indicate nondeterministic failures that can mask real bugs, so they are placed first. Within the flaky group the items are sorted alphabetically by file name for consistency. Next come the speed‑related candidates, which affect performance and should be addressed after stability concerns; they are also sorted alphabetically. Finally, the type definition files are the least critical for runtime behavior, so they are listed last, again in alphabetical order.",
+    "source": "model"
+  }
+}

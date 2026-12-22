@@ -1,0 +1,27 @@
+{
+  "kind": "types",
+  "file": "errors.d.ts",
+  "callId": "tool_call_32e26e7b-c4e5-41b2-aab7-5b8162a59749",
+  "decision": "ready-for-human-review",
+  "reasons": [],
+  "changedLines": 10,
+  "before": {
+    "kind": "types",
+    "file": "errors.d.ts",
+    "callId": "tool_call_e45faf70-1cc3-4dd0-a53e-1e27c11b9bd6",
+    "anyCount": 7
+  },
+  "after": {
+    "anyAfter": 0,
+    "typeTests": "pass",
+    "review": {
+      "risk": "low",
+      "concerns": [
+        "The change replaces `any` with `unknown` in several `Record` types, which tightens type safety but may cause TypeScript compilation errors for downstream code that relied on the looser `any` type.",
+        "Switching `Record<any, any>` to `Record<string, unknown>` restricts keys to `string` only; code that used non‑string keys (e.g., numbers) will now fail type checking.",
+        "No runtime behavior is altered, so the impact is limited to compile‑time type checking. Projects may need to add type assertions or explicit casts to work with the new `unknown` type."
+      ],
+      "source": "model"
+    }
+  }
+}

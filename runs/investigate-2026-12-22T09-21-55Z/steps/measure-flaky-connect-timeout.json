@@ -1,0 +1,9 @@
+{
+  "kind": "flaky",
+  "file": "connect-timeout.js",
+  "callId": "tool_call_139aa541-c2ac-423b-8a9f-95ba7acf8ff0",
+  "runs": 40,
+  "fails": 0,
+  "tests": {},
+  "sampleTail": ""
+}

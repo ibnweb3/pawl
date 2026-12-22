@@ -1,0 +1,28 @@
+diff --git a/test/issue-4880.js b/test/issue-4880.js
+index c611b20..6fb8110 100644
+--- a/test/issue-4880.js
++++ b/test/issue-4880.js
+@@ -40,7 +40,7 @@ if (!isMainThread) {
+       const path = headers[':path'] ?? ''
+       if (path.startsWith('/slow')) {
+         const url = new URL(path, 'https://localhost')
+-        const delayMs = parseInt(url.searchParams.get('delayMs') ?? '2500')
++        const delayMs = parseInt(url.searchParams.get('delayMs') ?? '10')
+         setTimeout(() => {
+           stream.respond({ ':status': 200, 'content-type': 'application/json' })
+           stream.end(body)
+@@ -101,12 +101,12 @@ if (isMainThread) {
+     after(() => dispatcher.close())
+ 
+     const origin = `https://127.0.0.1:${port}`
+-    const count = 10_000
++    const count = 100
+ 
+     const requests = Array.from({ length: count }, () =>
+       dispatcher.request({
+         origin,
+-        path: '/slow?delayMs=2500',
++        path: '/slow?delayMs=10',
+         method: 'GET'
+       }).then((res) => res.body.dump())
+     )

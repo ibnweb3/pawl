@@ -1,0 +1,38 @@
+{
+  "kind": "speed",
+  "file": "issue-4880.js",
+  "callId": "tool_call_1b89b2ce-b288-4247-b1a8-e40d99b2525b",
+  "decision": "ready-for-human-review",
+  "reasons": [],
+  "changedLines": 6,
+  "before": {
+    "kind": "speed",
+    "file": "issue-4880.js",
+    "callId": "tool_call_759142b5-218e-4640-a3da-32086c067514",
+    "runs": 5,
+    "medianMs": 14982,
+    "passed": 1,
+    "failed": 0
+  },
+  "after": {
+    "after": {
+      "runs": 5,
+      "medianMs": 1154,
+      "passed": 1,
+      "failed": 0
+    },
+    "speedup": 0.923,
+    "stable": {
+      "runs": 50,
+      "fails": 0
+    },
+    "review": {
+      "risk": "low",
+      "concerns": [
+        "The test now uses a much smaller request count (100 vs 10,000), which may reduce its ability to catch performance regressions or resource‑related bugs.",
+        "The delay for the '/slow' endpoint is reduced from 2500 ms to 10 ms, potentially altering the behavior being exercised (e.g., timeout handling) and making the test less representative of real‑world slow responses."
+      ],
+      "source": "model"
+    }
+  }
+}

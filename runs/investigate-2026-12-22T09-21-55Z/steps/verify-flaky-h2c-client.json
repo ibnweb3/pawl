@@ -1,0 +1,9 @@
+{
+  "kind": "flaky",
+  "file": "h2c-client.js",
+  "callId": "tool_call_911b0cec-2b84-4fab-9e0b-167be9ed0fd9",
+  "decision": "no-patch",
+  "reasons": [
+    "nothing was proposed"
+  ]
+}

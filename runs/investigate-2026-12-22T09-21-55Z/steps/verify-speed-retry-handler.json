@@ -1,0 +1,40 @@
+{
+  "kind": "speed",
+  "file": "retry-handler.js",
+  "callId": "tool_call_94b26f96-7eb4-45b5-9455-ef87cbe4ad1c",
+  "decision": "ready-for-human-review",
+  "reasons": [],
+  "changedLines": 24,
+  "before": {
+    "kind": "speed",
+    "file": "retry-handler.js",
+    "callId": "tool_call_112a5435-4585-459d-b28f-d9f4a636feb7",
+    "runs": 5,
+    "medianMs": 20988,
+    "passed": 24,
+    "failed": 0
+  },
+  "after": {
+    "after": {
+      "runs": 5,
+      "medianMs": 10984,
+      "passed": 24,
+      "failed": 0
+    },
+    "speedup": 0.477,
+    "stable": {
+      "runs": 50,
+      "fails": 0
+    },
+    "review": {
+      "risk": "medium",
+      "concerns": [
+        "Reducing the timeout from 500/800 ms to 10 ms may cause flaky tests on slower CI runners or under high load.",
+        "If the asynchronous operations being tested sometimes take longer than 10 ms, the tests could incorrectly report failures, masking real issues.",
+        "The change only affects test code, but it could hide timing‑related bugs that the original longer timeout was catching.",
+        "Make sure the 10 ms delay is sufficient on all platforms; consider adding retries or more robust synchronization instead of a fixed short timeout."
+      ],
+      "source": "model"
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "kind": "flaky",
+  "file": "connect-timeout.js",
+  "callId": "tool_call_61668d2d-782f-44df-8489-9618d628a9f9",
+  "decision": "no-patch",
+  "reasons": [
+    "nothing was proposed"
+  ]
+}

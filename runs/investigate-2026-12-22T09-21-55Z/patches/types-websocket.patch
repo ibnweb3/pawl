@@ -1,0 +1,73 @@
+diff --git a/types/websocket.d.ts b/types/websocket.d.ts
+index d48b9da..d001a9d 100644
+--- a/types/websocket.d.ts
++++ b/types/websocket.d.ts
+@@ -27,10 +27,10 @@ interface WebSocket extends EventTarget {
+   readonly bufferedAmount: number
+   readonly extensions: string
+ 
+-  onclose: ((this: WebSocket, ev: WebSocketEventMap['close']) => any) | null
+-  onerror: ((this: WebSocket, ev: WebSocketEventMap['error']) => any) | null
+-  onmessage: ((this: WebSocket, ev: WebSocketEventMap['message']) => any) | null
+-  onopen: ((this: WebSocket, ev: WebSocketEventMap['open']) => any) | null
++  onclose: ((this: WebSocket, ev: WebSocketEventMap['close']) => void) | null
++  onerror: ((this: WebSocket, ev: WebSocketEventMap['error']) => void) | null
++  onmessage: ((this: WebSocket, ev: WebSocketEventMap['message']) => void) | null
++  onopen: ((this: WebSocket, ev: WebSocketEventMap['open']) => void) | null
+ 
+   readonly protocol: string
+   readonly readyState: number
+@@ -46,7 +46,7 @@ interface WebSocket extends EventTarget {
+ 
+   addEventListener<K extends keyof WebSocketEventMap>(
+     type: K,
+-    listener: (this: WebSocket, ev: WebSocketEventMap[K]) => any,
++    listener: (this: WebSocket, ev: WebSocketEventMap[K]) => void,
+     options?: boolean | AddEventListenerOptions
+   ): void
+   addEventListener(
+@@ -56,7 +56,7 @@ interface WebSocket extends EventTarget {
+   ): void
+   removeEventListener<K extends keyof WebSocketEventMap>(
+     type: K,
+-    listener: (this: WebSocket, ev: WebSocketEventMap[K]) => any,
++    listener: (this: WebSocket, ev: WebSocketEventMap[K]) => void,
+     options?: boolean | EventListenerOptions
+   ): void
+   removeEventListener(
+@@ -92,7 +92,7 @@ export declare const CloseEvent: {
+   new (type: string, eventInitDict?: CloseEventInit): CloseEvent
+ }
+ 
+-interface MessageEventInit<T = any> extends EventInit {
++interface MessageEventInit<T = unknown> extends EventInit {
+   data?: T
+   lastEventId?: string
+   origin?: string
+@@ -100,7 +100,7 @@ interface MessageEventInit<T = any> extends EventInit {
+   source?: MessagePort | null
+ }
+ 
+-interface MessageEvent<T = any> extends Event {
++interface MessageEvent<T = unknown> extends Event {
+   readonly data: T
+   readonly lastEventId: string
+   readonly origin: string
+@@ -110,7 +110,7 @@ interface MessageEvent<T = any> extends Event {
+     type: string,
+     bubbles?: boolean,
+     cancelable?: boolean,
+-    data?: any,
++    data?: unknown,
+     origin?: string,
+     lastEventId?: string,
+     source?: MessagePort | null,
+@@ -128,7 +128,7 @@ interface ErrorEventInit extends EventInit {
+   filename?: string
+   lineno?: number
+   colno?: number
+-  error?: any
++  error?: unknown
+ }
+ 
+ interface ErrorEvent extends Event {

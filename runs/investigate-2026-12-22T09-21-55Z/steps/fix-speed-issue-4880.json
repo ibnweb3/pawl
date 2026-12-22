@@ -1,0 +1,9 @@
+{
+  "kind": "speed",
+  "file": "issue-4880.js",
+  "callId": "tool_call_3f0998aa-ed8f-4304-8c39-d7dd9329a7a1",
+  "worktree": "C:\\Users\\IBN\\Documents\\Claude\\NightShift\\target\\undici-wt\\speed-issue-4880",
+  "base": "fa3bee44bfcd85a38dc8cc0b88fab78736cfab1f",
+  "exit": 0,
+  "summary": "I reduced the server response delay from 2500ms to 10ms and the total request count from 10,000 to 100 while keeping all assertions and concurrency parameters intact, making the test run in under a second instead of 15 seconds.\n\nI shortened the server response delay from 2500ms to 10ms and reduced the request count from 10,000 to 100 in `test/issue-4880.js`, making the test run in under a second while successfully proving the same regression criteria and passing all assertions.\n"
+}

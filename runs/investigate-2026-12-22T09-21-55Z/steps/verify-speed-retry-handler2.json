@@ -1,0 +1,39 @@
+{
+  "kind": "speed",
+  "file": "retry-handler2.js",
+  "callId": "tool_call_620c3127-0a2a-493e-9b88-5ec1f00d7af8",
+  "decision": "ready-for-human-review",
+  "reasons": [],
+  "changedLines": 22,
+  "before": {
+    "kind": "speed",
+    "file": "retry-handler2.js",
+    "callId": "tool_call_46d57486-6d8f-43d4-a424-f93cc3cbf134",
+    "runs": 5,
+    "medianMs": 20504,
+    "passed": 22,
+    "failed": 0
+  },
+  "after": {
+    "after": {
+      "runs": 5,
+      "medianMs": 11983,
+      "passed": 22,
+      "failed": 0
+    },
+    "speedup": 0.416,
+    "stable": {
+      "runs": 50,
+      "fails": 0
+    },
+    "review": {
+      "risk": "medium",
+      "concerns": [
+        "The change drastically reduces the timeout delays in many tests from 500 ms / 800 ms to 1 ms, which could make the tests flaky on slower machines or CI environments where the asynchronous operations (e.g., retry back‑off, server shutdown) need more time to complete.",
+        "If the underlying retry logic relies on the timeout to allow pending network activity to settle, the 1 ms delay may be insufficient, causing false failures or masking real issues.",
+        "Although the modification is limited to test code and does not affect production behavior, it may reduce the reliability of the test suite and increase maintenance overhead due to intermittent test failures."
+      ],
+      "source": "model"
+    }
+  }
+}

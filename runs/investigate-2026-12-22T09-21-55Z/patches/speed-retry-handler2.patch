@@ -1,0 +1,103 @@
+diff --git a/test/retry-handler2.js b/test/retry-handler2.js
+index ca12196..b0c8647 100644
+--- a/test/retry-handler2.js
++++ b/test/retry-handler2.js
+@@ -149,7 +149,7 @@ test('Should retry status code without throwing an error | throwOnError: false',
+           err.statusCode === 500 ||
+           err.message.includes('other side closed')
+         ) {
+-          setTimeout(done, 500)
++          setTimeout(done, 1)
+           return
+         }
+ 
+@@ -245,7 +245,7 @@ test('Should account for network and response errors | throwOnError: false', asy
+           err.statusCode === 500 ||
+           err.message.includes('other side closed')
+         ) {
+-          setTimeout(done, 500)
++          setTimeout(done, 1)
+           return
+         }
+ 
+@@ -691,7 +691,7 @@ test('Should handle 206 partial content | throwOnError: false', async t => {
+ 
+         if (err.statusCode === 206) return done(err)
+ 
+-        setTimeout(done, 800)
++        setTimeout(done, 1)
+       }
+     },
+     method: 'GET',
+@@ -854,7 +854,7 @@ test('retrying a request with a body | throwOnError: false', async t => {
+           err.statusCode === 500 ||
+           err.message.includes('other side closed')
+         ) {
+-          setTimeout(done, 500)
++          setTimeout(done, 1)
+           return
+         }
+ 
+@@ -934,7 +934,7 @@ test('retrying a request with a body (stream) | throwOnError: false', async t =>
+           err.statusCode === 500 ||
+           err.message.includes('other side closed')
+         ) {
+-          setTimeout(done, 500)
++          setTimeout(done, 1)
+           return
+         }
+ 
+@@ -1004,7 +1004,7 @@ test('retrying a request with a body (buffer) | throwOnError: false', async t =>
+           err.statusCode === 500 ||
+           err.message.includes('other side closed')
+         ) {
+-          setTimeout(done, 500)
++          setTimeout(done, 1)
+           return
+         }
+ 
+@@ -1243,7 +1243,7 @@ test('Issue#2986 - Handle custom 206 | throwOnError: false', async t => {
+ 
+         if (err.statusCode === 206) return done(err)
+ 
+-        setTimeout(done, 800)
++        setTimeout(done, 1)
+       }
+     },
+     method: 'GET',
+@@ -1344,7 +1344,7 @@ test('Issue#3128 - Support if-match | throwOnError: false', async t => {
+ 
+         if (err.statusCode === 206) return done(err)
+ 
+-        setTimeout(done, 800)
++        setTimeout(done, 1)
+       }
+     },
+     method: 'GET',
+@@ -1445,7 +1445,7 @@ test('Issue#3128 - Should ignore weak etags | throwOnError: false', async t => {
+ 
+         if (err.statusCode === 206) return done(err)
+ 
+-        setTimeout(done, 800)
++        setTimeout(done, 1)
+       }
+     },
+     method: 'GET',
+@@ -1546,7 +1546,7 @@ test('Weak etags are ignored on range-requests | throwOnError: false', async t =
+ 
+         if (err.statusCode === 206) return done(err)
+ 
+-        setTimeout(done, 800)
++        setTimeout(done, 1)
+       }
+     },
+     method: 'GET',
+@@ -1642,7 +1642,7 @@ test('Should throw RequestRetryError when Content-Range mismatch | throwOnError:
+ 
+         if (err.statusCode === 206) return done(err)
+ 
+-        setTimeout(done, 800)
++        setTimeout(done, 1)
+       }
+     },
+     method: 'GET',

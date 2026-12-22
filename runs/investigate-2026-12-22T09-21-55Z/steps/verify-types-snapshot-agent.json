@@ -1,0 +1,20 @@
+{
+  "kind": "types",
+  "file": "snapshot-agent.d.ts",
+  "callId": "tool_call_d7d95555-392e-414a-9303-70986eda9c2c",
+  "decision": "rejected",
+  "reasons": [
+    "the project's type tests (tsd and tsc) fail"
+  ],
+  "changedLines": 20,
+  "before": {
+    "kind": "types",
+    "file": "snapshot-agent.d.ts",
+    "callId": "tool_call_2326e478-2317-4f8c-ab03-3cdaf77bd709",
+    "anyCount": 11
+  },
+  "after": {
+    "anyAfter": 0,
+    "typeTests": "fail"
+  }
+}

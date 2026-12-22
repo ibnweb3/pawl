@@ -1,0 +1,48 @@
+diff --git a/types/errors.d.ts b/types/errors.d.ts
+index 7280324..691e326 100644
+--- a/types/errors.d.ts
++++ b/types/errors.d.ts
+@@ -39,14 +39,14 @@ declare namespace Errors {
+       code: number,
+       options: {
+         headers?: IncomingHttpHeaders | string[] | null,
+-        body?: null | Record<string, any> | string,
++        body?: null | Record<string, unknown> | string,
+         bodyTruncated?: boolean
+       }
+     )
+     name: 'ResponseError'
+     code: 'UND_ERR_RESPONSE'
+     statusCode: number
+-    body: null | Record<string, any> | string
++    body: null | Record<string, unknown> | string
+     bodyTruncated: boolean
+     headers: IncomingHttpHeaders | string[] | null
+   }
+@@ -141,7 +141,7 @@ declare namespace Errors {
+       message: string,
+       statusCode: number,
+       headers?: IncomingHttpHeaders | string[] | null,
+-      body?: null | Record<string, any> | string
++      body?: null | Record<string, unknown> | string
+     )
+     name: 'RequestRetryError'
+     code: 'UND_ERR_REQ_RETRY'
+@@ -157,7 +157,7 @@ declare namespace Errors {
+     constructor (
+       cause?: Error,
+       message?: string,
+-      options?: Record<any, any>
++      options?: Record<string, unknown>
+     )
+     name: 'SecureProxyConnectionError'
+     code: 'UND_ERR_PRX_TLS'
+@@ -167,7 +167,7 @@ declare namespace Errors {
+     constructor (
+       cause?: Error,
+       message?: string,
+-      options?: Record<any, any>
++      options?: Record<string, unknown>
+     )
+     name: 'ProxyConnectionError'
+     code: 'UND_ERR_PRX_CONN'
