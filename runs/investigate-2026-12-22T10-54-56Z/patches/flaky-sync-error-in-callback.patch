@@ -1,0 +1,81 @@
+diff --git a/test/sync-error-in-callback.js b/test/sync-error-in-callback.js
+index 078d862..6afad4c 100644
+--- a/test/sync-error-in-callback.js
++++ b/test/sync-error-in-callback.js
+@@ -29,13 +29,22 @@ test('synchronous error in request callback should reach uncaughtException handl
+ 
+   process.removeAllListeners('uncaughtException')
+ 
++  // Wait for the uncaughtException or test completion via an event or promise instead of fixed setTimeout
++  let uncaughtError = null
++  let resolveUncaught
++  const uncaughtPromise = new Promise((resolve) => {
++    resolveUncaught = resolve
++  })
++
+   const uncaughtHandler = (err) => {
++    uncaughtError = err
+     p.strictEqual(err, testError, 'Error should reach uncaughtException handler')
+     // Clean up
+     process.removeListener('uncaughtException', uncaughtHandler)
+     if (originalHandler) {
+       process.on('uncaughtException', originalHandler)
+     }
++    resolveUncaught()
+   }
+ 
+   process.on('uncaughtException', uncaughtHandler)
+@@ -54,14 +63,7 @@ test('synchronous error in request callback should reach uncaughtException handl
+     throw testError
+   })
+ 
+-  // Wait a bit to ensure the uncaughtException handler is triggered
+-  await new Promise(resolve => setTimeout(resolve, 100))
+-
+-  // Clean up handler if not triggered
+-  process.removeListener('uncaughtException', uncaughtHandler)
+-  if (originalHandler) {
+-    process.on('uncaughtException', originalHandler)
+-  }
++  await uncaughtPromise
+ 
+   await p.completed
+ })
+@@ -90,13 +92,21 @@ test('synchronous error thrown immediately in request callback', async (t) => {
+ 
+   process.removeAllListeners('uncaughtException')
+ 
++  let uncaughtError = null
++  let resolveUncaught
++  const uncaughtPromise = new Promise((resolve) => {
++    resolveUncaught = resolve
++  })
++
+   const uncaughtHandler = (err) => {
++    uncaughtError = err
+     p.strictEqual(err, testError, 'Error should reach uncaughtException handler')
+     // Clean up
+     process.removeListener('uncaughtException', uncaughtHandler)
+     if (originalHandler) {
+       process.on('uncaughtException', originalHandler)
+     }
++    resolveUncaught()
+   }
+ 
+   process.on('uncaughtException', uncaughtHandler)
+@@ -112,14 +122,7 @@ test('synchronous error thrown immediately in request callback', async (t) => {
+     throw testError
+   })
+ 
+-  // Wait a bit to ensure the uncaughtException handler is triggered
+-  await new Promise(resolve => setTimeout(resolve, 100))
+-
+-  // Clean up handler if not triggered
+-  process.removeListener('uncaughtException', uncaughtHandler)
+-  if (originalHandler) {
+-    process.on('uncaughtException', originalHandler)
+-  }
++  await uncaughtPromise
+ 
+   await p.completed
+ })

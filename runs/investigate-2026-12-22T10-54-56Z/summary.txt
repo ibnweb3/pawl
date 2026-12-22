@@ -1,0 +1,1 @@
+The array contains 1 verdict. The change modified 35 lines. Before the edit there were 40 runs with 39 failures, and after it reports 50 runs with 0 failures.

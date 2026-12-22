@@ -1,0 +1,13 @@
+{
+  "surveyDir": "runs/shift-2026-12-21T21-23-18-263Z",
+  "jobs": [
+    {
+      "kind": "flaky",
+      "file": "sync-error-in-callback.js"
+    }
+  ],
+  "triage": {
+    "reason": "There is only one candidate provided, so it is selected by default.",
+    "source": "model"
+  }
+}

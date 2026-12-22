@@ -1,0 +1,31 @@
+{
+  "kind": "flaky",
+  "file": "sync-error-in-callback.js",
+  "callId": "tool_call_ea5506a0-a36b-455c-ac88-26dd545163ba",
+  "decision": "ready-for-human-review",
+  "reasons": [],
+  "changedLines": 35,
+  "before": {
+    "kind": "flaky",
+    "file": "sync-error-in-callback.js",
+    "callId": "tool_call_8076d251-359a-47fa-8996-fc847fb38431",
+    "runs": 40,
+    "fails": 39
+  },
+  "after": {
+    "after": {
+      "runs": 50,
+      "fails": 0
+    },
+    "review": {
+      "risk": "medium",
+      "concerns": [
+        "The new implementation removes the fixed timeout and now awaits a promise that resolves only when the `uncaughtException` handler is called. If the handler is never invoked, the test could hang indefinitely, potentially causing CI timeouts.",
+        "Cleanup of the `uncaughtException` listener is now only performed inside the handler. If the promise never resolves, the listener may remain attached, affecting later tests.",
+        "`uncaughtError` is assigned but never used, which is harmless but indicates leftover code that might cause confusion.",
+        "The change introduces additional asynchronous control flow (promise creation) that could mask failures if the promise resolves before the error is actually validated."
+      ],
+      "source": "model"
+    }
+  }
+}

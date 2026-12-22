@@ -68,3 +68,13 @@ server delay from 2500 ms to 1 ms. The judge accepts that because it is a wait.
 It may stop the test reaching the race it was written for, as the reviewer agent
 says. Do not merge it without checking that the test still fails without the fix
 it guards.
+
+## investigate-2026-12-22T10-54-56Z
+
+Third attempt at `sync-error-in-callback.js`, after the fixer was told that the
+failing runs hung and reported no error. It failed 39 of 40 reruns before the
+patch and 0 of 50 after. Tirion replaced two fixed 100 ms sleeps, after which the
+test removed its own `uncaughtException` handler, with a wait for the handler to
+run. The assertions are unchanged. It also adds a variable, `uncaughtError`, that
+is written and never read. Ready for a human to review; not merged, not sent
+upstream.

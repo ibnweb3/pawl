@@ -1,0 +1,9 @@
+{
+  "kind": "flaky",
+  "file": "sync-error-in-callback.js",
+  "callId": "tool_call_90fc2889-9a30-4fec-8ed0-58925c081210",
+  "worktree": "C:\\Users\\IBN\\Documents\\Claude\\NightShift\\target\\undici-wt\\flaky-sync-error-in-callback",
+  "base": "fa3bee44bfcd85a38dc8cc0b88fab78736cfab1f",
+  "exit": 0,
+  "summary": "I replaced the fixed `setTimeout` delays in `test/sync-error-in-callback.js` with promises that wait for the `uncaughtException` event itself to fire.\n\nI updated `test/sync-error-in-callback.js` to wait for the `uncaughtException` event via a promise instead of relying on a fixed `setTimeout` delay.\n"
+}
