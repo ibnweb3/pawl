@@ -57,12 +57,20 @@ export function writeRatchetReport(dir) {
     }
   }
   const pending = meta.jobs.filter((j) => !verdicts.some((v) => v.kind === j.kind && v.file === j.file));
-  if (pending.length) out.push("## Not finished", "", ...pending.map((j) => `- ${j.kind}: ${j.file}`), "");
+  // Skipped jobs get no verdict; the ledger is what says they were skipped.
+  const skipped = new Set(ledger.filter((e) => e.kind === "fix_skipped").map((e) => e.data.job));
+  const notReproduced = (j) => j.kind === "flaky" && skipped.has(`flaky-${j.file.replace(/\.js$/, "")}`);
+  const fixSkippedFlaky = pending.filter(notReproduced);
+  const realPending = pending.filter((j) => !notReproduced(j));
+  if (realPending.length) out.push("## Not finished", "", ...realPending.map((j) => `- ${j.kind}: ${j.file}`), "");
+  if (fixSkippedFlaky.length) {
+    out.push("## Not reproduced", "", ...fixSkippedFlaky.map((j) => `- flaky: ${j.file} did not fail in the measuring runs, so no fix was asked for`), "");
+  }
   const summaryPath = join(dir, "summary.txt");
   if (existsSync(summaryPath)) {
     const summaryText = readFileSync(summaryPath, "utf8").trim();
     if (summaryText) {
-      out.push("## Summary (written by a model, numbers checked by code)", "", summaryText, "");
+      out.push("## Summary (written by a model; the sections above are authoritative)", "", summaryText, "");
     }
   }
   const md = out.join("\n");

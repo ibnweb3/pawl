@@ -1,3 +1,4 @@
+import { appendLedger } from "../src/ledger.js";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { writeReport } from "../src/report.js";
@@ -48,4 +49,23 @@ test("writeRatchetReport generates markdown ratchet report and investigation hel
   assert.ok(md.includes("Flaky ratchet"));
   assert.ok(md.includes("Speed ratchet"));
   assert.ok(md.includes("Type ratchet"));
+});
+
+test("writeRatchetReport lists fix_skipped flaky jobs under Not reproduced and summary heading is correct", () => {
+  const tmp = mkdtempSync(join(tmpdir(), "ratchet-fix-skipped-"));
+  writeFileSync(join(tmp, "investigation.json"), JSON.stringify({
+    jobs: [
+      { kind: "flaky", file: "foo.js" },
+      { kind: "flaky", file: "bar.js" }
+    ]
+  }));
+  appendLedger(join(tmp, "ledger.jsonl"), "fix_skipped", { job: "flaky-foo" });
+  writeFileSync(join(tmp, "summary.txt"), "Model summary text");
+
+  const md = writeRatchetReport(tmp);
+  assert.ok(md.includes("## Not reproduced"));
+  assert.ok(md.includes("did not fail in the measuring runs, so no fix was asked for"));
+  assert.ok(!md.includes("- flaky: foo.js\n- flaky: bar.js"));
+  assert.ok(md.includes("## Summary (written by a model; the sections above are authoritative)"));
+  assert.ok(md.includes("Model summary text"));
 });

@@ -111,6 +111,14 @@ export async function scribe(verdicts, { ask = askAgent } = {}) {
   const text = typeof raw === "string" ? raw.trim() : "";
   if (!text) return "";
 
+  for (const v of verdicts) {
+    if (v && v.decision === "rejected" && typeof v.file === "string" && v.file.length > 0) {
+      if (!text.includes(v.file)) {
+        return "";
+      }
+    }
+  }
+
   // Extract all numbers from text
   // Number regex matching integers or decimals
   const numberRegex = /-?\d+(?:\.\d+)?/g;
