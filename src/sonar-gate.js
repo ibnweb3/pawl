@@ -57,6 +57,13 @@ export async function sonarGate({ job, name, before, after, repoDir, pr_base = "
     const r = compare(issues, job);
     return { ok: r.ok, pr: prNumber, introduced: r.introduced };
   } finally {
+    if (worktreeAdded) {
+      try {
+        run("git", ["worktree", "remove", "--force", wtDir], repoDir);
+      } catch (e) {
+        // ignore cleanup errors
+      }
+    }
     if (prCreated && prNumber) {
       try {
         run("gh", ["pr", "close", prNumber, "--delete-branch"], repoDir);
@@ -66,7 +73,7 @@ export async function sonarGate({ job, name, before, after, repoDir, pr_base = "
     }
     if (worktreeAdded) {
       try {
-        run("git", ["worktree", "remove", "--force", wtDir], repoDir);
+        run("git", ["branch", "-D", branch], repoDir);
       } catch (e) {
         // ignore cleanup errors
       }

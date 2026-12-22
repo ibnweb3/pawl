@@ -78,3 +78,10 @@ test removed its own `uncaughtException` handler, with a wait for the handler to
 run. The assertions are unchanged. It also adds a variable, `uncaughtError`, that
 is written and never read. Ready for a human to review; not merged, not sent
 upstream.
+
+The SonarQube check was run on this patch afterwards, by calling the gate
+directly, so it is not in that run's ledger. It opened
+https://github.com/ibnweb3/pawl/pull/1, SonarCloud analysed the file before and
+after and found no issues in either, and the pull request was closed
+(`sonar-pr-check.json`). The branch had to be deleted by hand because of a
+cleanup-order bug, since fixed.

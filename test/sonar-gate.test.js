@@ -125,3 +125,37 @@ test('sonarGate: the PR is closed and worktree removed even when fetchIssues thr
   const removeCall = calls.find(c => c.cmd === 'git' && c.args[0] === 'worktree' && c.args[1] === 'remove');
   assert.ok(removeCall);
 });
+
+test('sonarGate: worktree remove comes before pr close and local branch delete runs', async () => {
+  const calls = [];
+  const fakeRun = (cmd, args, cwd) => {
+    calls.push({ cmd, args });
+    if (cmd === 'git' && args[0] === 'worktree' && args[1] === 'add') {
+      fs.mkdirSync(args[3], { recursive: true });
+    }
+    if (cmd === 'git' && args[0] === 'rev-parse') return 'abc123sha';
+    if (cmd === 'gh' && args[0] === 'pr' && args[1] === 'create') return 'https://github.com/x/y/pull/11';
+    return '';
+  };
+
+  const fakeWait = async () => true;
+  const fakeFetchIssues = async () => [];
+
+  const result = await sonarGate(
+    { job: 'myjob', name: 'foo.js', before: 'old', after: 'new', repoDir: '/fake/repo' },
+    { run: fakeRun, wait: fakeWait, fetchIssues: fakeFetchIssues }
+  );
+
+  assert.equal(result.ok, true);
+
+  const worktreeRemoveIdx = calls.findIndex(c => c.cmd === 'git' && c.args[0] === 'worktree' && c.args[1] === 'remove');
+  const prCloseIdx = calls.findIndex(c => c.cmd === 'gh' && c.args[0] === 'pr' && c.args[1] === 'close');
+  const branchDeleteIdx = calls.findIndex(c => c.cmd === 'git' && c.args[0] === 'branch' && c.args[1] === '-D');
+
+  assert.ok(worktreeRemoveIdx !== -1);
+  assert.ok(prCloseIdx !== -1);
+  assert.ok(branchDeleteIdx !== -1);
+  assert.ok(worktreeRemoveIdx < prCloseIdx);
+  assert.ok(prCloseIdx < branchDeleteIdx);
+});
+
