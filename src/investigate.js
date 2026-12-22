@@ -188,7 +188,7 @@ export function investigateTools(dir, deps = {}) {
         const m = load(stepFile("measure", job));
         if (job.kind === "flaky" && !m.fails) { if (ledger) appendLedger(ledger, "fix_skipped", { job: jobId(job), reason: "did not fail in the measuring runs" }); return { ...job, skipped: true }; }
         const wt = makeWorktree(job);
-        const base = execFileSync("git", ["-C", wt, "rev-parse", "HEAD"], { encoding: "utf8" }).trim();
+        const base = execFileSync("git", ["-C", wt, "rev-parse", "HEAD"], { encoding: "utf8" }).trim(); // NOSONAR S4036 - git, npm and taskkill are resolved from the user's PATH on purpose
         if (ledger) appendLedger(ledger, "fix_started", { job: jobId(job), worktree: wt, model: "tirion" });
         const runTirionFn = deps.runTirion ?? runTirion;
         const t = await runTirionFn(wt, fixPrompt(job, m), join(dir, "steps", `tirion-${jobId(job)}.log`), ledger, jobId(job));

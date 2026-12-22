@@ -45,15 +45,6 @@ function parseJSON(text) {
   try {
     return JSON.parse(text);
   } catch {
-    // Try to extract JSON from markdown fences
-    const fenceMatch = text.match(/```(?:json)?\s*([\s\S]*?)\s*```/);
-    if (fenceMatch && fenceMatch[1]) {
-      try {
-        return JSON.parse(fenceMatch[1]);
-      } catch {
-        // continue
-      }
-    }
     // Try finding first { and last } or first [ and last ]
     const firstBrace = text.indexOf('{');
     const lastBrace = text.lastIndexOf('}');
