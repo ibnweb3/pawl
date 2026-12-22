@@ -49,11 +49,11 @@ function readdirSyncSafe(dir) { try { return execFileSync("cmd", ["/c", "dir", "
 export async function hammer(cwd, file, runs, load) {
   const targetSlots = Math.max(1, Math.min(4, load));
   const others = (() => { try { return readdirSync(join(cwd, TEST_GLOB_DIR)); } catch { return []; } })().filter((f) => f.endsWith(".js")).filter((f) => f !== file && !SKIP[f]);
-  let done = false; let next = 0;
-  const background = Array.from({ length: others.length ? Math.max(0, load - targetSlots) : 0 }, async () => { while (!done) await runTestFile(cwd, join(TEST_GLOB_DIR, others[next++ % others.length])); });
+  const stop = new AbortController(); let next = 0;
+  const background = Array.from({ length: others.length ? Math.max(0, load - targetSlots) : 0 }, async () => { while (!stop.signal.aborted) await runTestFile(cwd, join(TEST_GLOB_DIR, others[next++ % others.length])); });
   let results;
   try { results = await runPool(Array.from({ length: runs }, (_, i) => i), targetSlots, () => runTestFile(cwd, join(TEST_GLOB_DIR, file))); }
-  finally { done = true; await Promise.all(background); }
+  finally { stop.abort(); await Promise.all(background); }
   const failing = results.filter((r) => !r.ok);
   const tests = {};
   for (const r of failing) for (const n of r.failed) tests[n] = (tests[n] ?? 0) + 1;
