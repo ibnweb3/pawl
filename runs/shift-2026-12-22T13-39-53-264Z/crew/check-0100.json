@@ -1,0 +1,19 @@
+{
+  "round": 100,
+  "triage": {
+    "order": [
+      "sync-error-in-callback.js",
+      "h2c-client.js",
+      "http2-pipelining-default.js",
+      "http2-pool-saturation.js",
+      "http2-unresponsive-connection.js",
+      "issue-386.js",
+      "issue-5087.js",
+      "parser-issues.js"
+    ],
+    "reason": "Candidates are ordered by decreasing flakiness severity, i.e., the number of failed runs out of 100. The test with the most failures (34/100) is handled first, followed by the next most flaky test (6/100). All remaining tests have the same failure count (1/100) and are placed after the higher‑risk items; their relative order does not affect overall prioritization.",
+    "source": "model"
+  },
+  "note": "The verdict array contains 8 entries. Failure counts range from a maximum of 34 down to 1, with 1 file showing 6 failures. The remaining 6 files each recorded a single failure. Every test was executed 100 runs and reached afterRound 100. No other failure counts appear beyond those listed.",
+  "noteKept": true
+}

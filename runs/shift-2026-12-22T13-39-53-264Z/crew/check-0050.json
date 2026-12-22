@@ -1,0 +1,14 @@
+{
+  "round": 50,
+  "triage": {
+    "order": [
+      "sync-error-in-callback.js",
+      "h2c-client.js",
+      "issue-386.js"
+    ],
+    "reason": "The candidates are ordered by descending failure count, prioritizing the most flaky test (15 failures) first, then the next most flaky (2 failures), and finally the least flaky (1 failure). This helps address the most unstable tests before the less problematic ones.",
+    "source": "model"
+  },
+  "note": "There are 3 files in the verdict array. Each file was executed 50 times. The first file recorded 15 failures. The second file recorded 2 failures. The third file recorded 1 failure.",
+  "noteKept": true
+}

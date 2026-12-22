@@ -1,0 +1,13 @@
+{
+  "round": 30,
+  "triage": {
+    "order": [
+      "sync-error-in-callback.js",
+      "h2c-client.js"
+    ],
+    "reason": "Both candidates are marked as flaky, but 'sync-error-in-callback.js' failed 9 out of 30 runs, indicating a higher failure frequency than 'h2c-client.js' which only failed 1 out of 30 runs. Therefore, the candidate with the greater instability is prioritized first.",
+    "source": "model"
+  },
+  "note": "The array contains 2 entries. The first file recorded 9 failures out of 30 runs, with afterRound also at 30. The second file had 1 failure in 30 runs and afterRound at 30.",
+  "noteKept": true
+}

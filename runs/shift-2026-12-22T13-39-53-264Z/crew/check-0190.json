@@ -1,0 +1,24 @@
+{
+  "round": 190,
+  "triage": {
+    "order": [
+      "sync-error-in-callback.js",
+      "h2c-client.js",
+      "parser-issues.js",
+      "http2-pipelining-default.js",
+      "http2-goaway-refusal-storm.js",
+      "issue-386.js",
+      "issue-803.js",
+      "pool.js",
+      "tls-cert-leak.js",
+      "http2-pool-saturation.js",
+      "http2-unresponsive-connection.js",
+      "issue-5087.js",
+      "proxy-agent.js"
+    ],
+    "reason": "Candidates are sorted by descending flakiness, i.e., the number of failed runs out of 190. Higher failure counts indicate more unstable tests and are prioritized. For tests with the same failure count, alphabetical order of the file names is used as a deterministic tie‑breaker.",
+    "source": "model"
+  },
+  "note": "The dataset comprises 13 files, each executed 190 times. Failure counts per file range from a maximum of 62 down to a minimum of 1. Several files report 2 failures, while a few report only 1 failure.",
+  "noteKept": true
+}

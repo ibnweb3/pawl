@@ -1,0 +1,19 @@
+{
+  "round": 80,
+  "triage": {
+    "order": [
+      "sync-error-in-callback.js",
+      "h2c-client.js",
+      "http2-pipelining-default.js",
+      "http2-pool-saturation.js",
+      "http2-unresponsive-connection.js",
+      "issue-386.js",
+      "issue-5087.js",
+      "parser-issues.js"
+    ],
+    "reason": "The list is sorted by the number of failed runs reported in the evidence field, descending. Tests that fail more frequently are considered more flaky and should be addressed first. Ties (all with 1 failure) are ordered alphabetically for consistency.",
+    "source": "model"
+  },
+  "note": "There are 8 files in the array. Every file was run 80 times and stopped afterRound 80. Failure counts are 27 for sync‑error‑in‑callback.js, 6 for h2c‑client.js, and 1 for each of the remaining files. The maximum failures observed is 27. The minimum non‑zero failures observed is 1.",
+  "noteKept": true
+}

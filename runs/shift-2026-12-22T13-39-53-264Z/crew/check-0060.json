@@ -1,0 +1,14 @@
+{
+  "round": 60,
+  "triage": {
+    "order": [
+      "sync-error-in-callback.js",
+      "h2c-client.js",
+      "issue-386.js"
+    ],
+    "reason": "Candidates are ordered by the number of failed runs reported in their evidence, from highest to lowest, because a higher failure count indicates a more severe flakiness that should be addressed first.",
+    "source": "model"
+  },
+  "note": "The array contains 3 entries. Each file was executed for 60 runs and reached afterRound 60. The first file reported 19 failures. The second file reported 3 failures. The third file reported 1 failure.",
+  "noteKept": true
+}

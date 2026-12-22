@@ -1,0 +1,24 @@
+{
+  "round": 200,
+  "triage": {
+    "order": [
+      "sync-error-in-callback.js",
+      "h2c-client.js",
+      "parser-issues.js",
+      "http2-pipelining-default.js",
+      "http2-goaway-refusal-storm.js",
+      "issue-386.js",
+      "issue-803.js",
+      "pool.js",
+      "tls-cert-leak.js",
+      "http2-pool-saturation.js",
+      "http2-unresponsive-connection.js",
+      "issue-5087.js",
+      "proxy-agent.js"
+    ],
+    "reason": "The list is ordered by the number of observed failures, from most to least, because tests that fail most often are the highest‑risk and should be addressed first. For candidates with the same failure count, alphabetical order is used as a deterministic tie‑breaker.",
+    "source": "model"
+  },
+  "note": "The array holds 13 entries.  \nEach entry was run for 200 iterations.  \nOne file recorded 63 failures.  \nTwo files recorded 3 failures each.  \nSeveral files have 2 failures, and three files have failure counts of 5, 9, and 1.",
+  "noteKept": true
+}

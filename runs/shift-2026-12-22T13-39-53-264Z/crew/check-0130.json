@@ -1,0 +1,24 @@
+{
+  "round": 130,
+  "triage": {
+    "order": [
+      "sync-error-in-callback.js",
+      "h2c-client.js",
+      "http2-pipelining-default.js",
+      "parser-issues.js",
+      "http2-goaway-refusal-storm.js",
+      "issue-386.js",
+      "issue-803.js",
+      "pool.js",
+      "tls-cert-leak.js",
+      "http2-pool-saturation.js",
+      "http2-unresponsive-connection.js",
+      "issue-5087.js",
+      "proxy-agent.js"
+    ],
+    "reason": "Candidates are ordered from most to least flaky based on the number of failed runs reported in the evidence. The test with the highest failure count (48) is listed first, followed by decreasing failure counts (7, 3, 3, 2, …, 1). Within groups that share the same failure count, alphabetical ordering is used for consistency.",
+    "source": "model"
+  },
+  "note": "The array lists 13 test files. Failure counts span from 1 up to 48, with the highest at 48 failures. One file shows 7 failures, and 2 files have 3 failures each. Several files record 2 failures each, and a few record only 1 failure. All entries were run for 130 iterations and stopped after round 130.",
+  "noteKept": true
+}

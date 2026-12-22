@@ -1,0 +1,24 @@
+{
+  "round": 230,
+  "triage": {
+    "order": [
+      "sync-error-in-callback.js",
+      "h2c-client.js",
+      "parser-issues.js",
+      "http2-pipelining-default.js",
+      "http2-goaway-refusal-storm.js",
+      "issue-386.js",
+      "issue-5087.js",
+      "issue-803.js",
+      "pool.js",
+      "tls-cert-leak.js",
+      "http2-pool-saturation.js",
+      "http2-unresponsive-connection.js",
+      "proxy-agent.js"
+    ],
+    "reason": "Candidates are ordered by the severity of flakiness, using the number of failed runs (out of 230) as the primary metric. The test with the most failures (sync-error-in-callback.js – 69 failures) is first, followed by those with 9, 5, and 3 failures. Tests that all failed the same number of times (e.g., the six tests that each failed 2 times) are ordered alphabetically to provide a deterministic tie‑break. The remaining tests with a single failure are placed at the end, also alphabetically.",
+    "source": "model"
+  },
+  "note": "The dataset lists 13 files, each run 230 times (afterRound 230).  \nFailure totals vary from 69 to 1.  \nsync-error-in-callback.js leads with 69 failures, h2c-client.js follows with 9, and parser-issues.js with 5.  \nhttp2-pipelining-default.js recorded 3 failures, and five files—including http2-goaway-refusal-storm.js and issue-386.js—each had 2 failures.  \nThe remaining 3 files—http2-pool-saturation.js, http2-unresponsive-connection.js, and proxy-agent.js—each reported 1 failure.",
+  "noteKept": true
+}

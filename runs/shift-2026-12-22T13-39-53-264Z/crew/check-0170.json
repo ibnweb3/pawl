@@ -1,0 +1,24 @@
+{
+  "round": 170,
+  "triage": {
+    "order": [
+      "sync-error-in-callback.js",
+      "h2c-client.js",
+      "parser-issues.js",
+      "http2-pipelining-default.js",
+      "http2-goaway-refusal-storm.js",
+      "issue-386.js",
+      "issue-803.js",
+      "pool.js",
+      "tls-cert-leak.js",
+      "http2-pool-saturation.js",
+      "http2-unresponsive-connection.js",
+      "issue-5087.js",
+      "proxy-agent.js"
+    ],
+    "reason": "The candidates are ordered by descending failure count, which is a proxy for test instability and potential impact on the codebase. Tests that fail most frequently (e.g., `sync-error-in-callback.js` with 59 failures) are prioritized for triage because they represent the biggest source of flakiness and are likely to affect developers the most. Lesser‑failing tests are placed later, allowing the team to focus first on the most disruptive issues.",
+    "source": "model"
+  },
+  "note": "The array contains 13 entries. The file sync‑error‑in‑callback.js recorded the most failures with 59 out of 170 runs. Five files each had 2 failures. Several files each had 1 failure. All other files ran the full 170 rounds.",
+  "noteKept": true
+}

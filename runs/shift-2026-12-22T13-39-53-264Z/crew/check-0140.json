@@ -1,0 +1,24 @@
+{
+  "round": 140,
+  "triage": {
+    "order": [
+      "sync-error-in-callback.js",
+      "h2c-client.js",
+      "parser-issues.js",
+      "http2-pipelining-default.js",
+      "http2-goaway-refusal-storm.js",
+      "issue-386.js",
+      "issue-803.js",
+      "pool.js",
+      "tls-cert-leak.js",
+      "http2-pool-saturation.js",
+      "http2-unresponsive-connection.js",
+      "issue-5087.js",
+      "proxy-agent.js"
+    ],
+    "reason": "The list is ordered by descending observed failure count, because a higher number of failures indicates greater flakiness and a higher priority for investigation. For candidates with the same failure count, alphabetical order of the IDs is used as a deterministic tie‑breaker.",
+    "source": "model"
+  },
+  "note": "The array contains 13 file entries, each executed for 140 runs. Failure counts vary from 1 up to 52 per file. One file has 52 failures, another has 8, and a third has 4. Several files show 3, 2, or 1 failures. All entries share the same afterRound value of 140.",
+  "noteKept": true
+}

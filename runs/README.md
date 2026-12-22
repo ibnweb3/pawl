@@ -3,6 +3,23 @@
 Each folder holds one shift: `ledger.jsonl` (hash-chained; check it with
 `node src/cli.js verify-ledger --dir <folder>`), `rounds/`, and `morning-report.md`.
 
+## shift-2026-12-22T13-39-53-264Z
+
+The run with the agents in it: 13:39 to 20:40 UTC (7.01 h), 231 passes, 23 agent
+checks, no stops or resumes. Nobody touched it while it ran.
+
+Read it with these caveats:
+
+- All 23 fix orders came from the model and passed the code check. 22 status notes
+  were kept and 1 was thrown away.
+- A kept note can still be wrong. The last one says five files had 2 failures
+  each; six did. The code check compares digits, so a count written as a word
+  gets through.
+- The PC ran on battery for the first part of the run, and it was a daytime run on
+  a machine in normal use. Passes were slower than the night before (231 in 7 h
+  against 304), and more files failed (13 against 8). Treat the one-off failures
+  as weak evidence.
+
 ## shift-2026-12-21T21-23-18-263Z
 
 The clean unattended run: 21:23 to 04:24 UTC (7.02 h), 304 passes, no stops.

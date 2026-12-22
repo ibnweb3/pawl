@@ -1,0 +1,23 @@
+{
+  "round": 120,
+  "triage": {
+    "order": [
+      "sync-error-in-callback.js",
+      "h2c-client.js",
+      "http2-goaway-refusal-storm.js",
+      "http2-pipelining-default.js",
+      "issue-386.js",
+      "parser-issues.js",
+      "tls-cert-leak.js",
+      "http2-pool-saturation.js",
+      "http2-unresponsive-connection.js",
+      "issue-5087.js",
+      "issue-803.js",
+      "pool.js"
+    ],
+    "reason": "Candidates are sorted by the number of failed runs (out of 120) in descending order so that the most unstable (flakiest) tests are addressed first. Ties are broken alphabetically for consistency.",
+    "source": "model"
+  },
+  "note": "The verdict array lists 12 test files. The worst case is 43 failures for sync‑error‑in‑callback.js, while h2c‑client.js shows 6 failures. Several files report 2 failures each. The remaining files each have 1 failure. All tests were executed for 120 runs, ending after round 120.",
+  "noteKept": true
+}

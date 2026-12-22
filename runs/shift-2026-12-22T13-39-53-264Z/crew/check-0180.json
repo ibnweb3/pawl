@@ -1,0 +1,24 @@
+{
+  "round": 180,
+  "triage": {
+    "order": [
+      "sync-error-in-callback.js",
+      "h2c-client.js",
+      "parser-issues.js",
+      "http2-pipelining-default.js",
+      "http2-goaway-refusal-storm.js",
+      "issue-386.js",
+      "issue-803.js",
+      "pool.js",
+      "tls-cert-leak.js",
+      "http2-pool-saturation.js",
+      "http2-unresponsive-connection.js",
+      "issue-5087.js",
+      "proxy-agent.js"
+    ],
+    "reason": "The candidates are ordered by descending number of failures (extracted from the 'evidence' field). Addressing the tests with the highest failure counts first targets the most flaky and potentially most impactful issues.",
+    "source": "model"
+  },
+  "note": "The array contains 13 test files, each run 180 times and stopped after round 180. The worst‑performing file, sync‑error‑in‑callback.js, recorded 60 failures out of its 180 runs. The next highest counts were 9, 5, and 3 failures for three separate files, followed by several files with 2 failures each. The remaining four files each reported a single failure.",
+  "noteKept": true
+}

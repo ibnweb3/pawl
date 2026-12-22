@@ -1,0 +1,19 @@
+{
+  "round": 90,
+  "triage": {
+    "order": [
+      "sync-error-in-callback.js",
+      "h2c-client.js",
+      "http2-pipelining-default.js",
+      "http2-pool-saturation.js",
+      "http2-unresponsive-connection.js",
+      "issue-386.js",
+      "issue-5087.js",
+      "parser-issues.js"
+    ],
+    "reason": "Candidates are ordered by the number of observed failures (flakiness) extracted from the evidence field, highest to lowest. This prioritizes the tests that fail most often, focusing triage effort on the most unstable cases.",
+    "source": "model"
+  },
+  "note": "The dataset comprises 8 test files. Each file was executed for 90 runs, ending after round 90. Failure counts range from a maximum of 31 down to 6, with several files showing a single failure. Only two files exceed a single failure, one with 31 and another with 6. All other six files have 1 failure each.",
+  "noteKept": true
+}

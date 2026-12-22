@@ -1,0 +1,24 @@
+{
+  "round": 160,
+  "triage": {
+    "order": [
+      "sync-error-in-callback.js",
+      "h2c-client.js",
+      "parser-issues.js",
+      "http2-pipelining-default.js",
+      "http2-goaway-refusal-storm.js",
+      "issue-386.js",
+      "issue-803.js",
+      "pool.js",
+      "tls-cert-leak.js",
+      "http2-pool-saturation.js",
+      "http2-unresponsive-connection.js",
+      "issue-5087.js",
+      "proxy-agent.js"
+    ],
+    "reason": "The candidates are ordered from most to least flaky, based on the number of failed runs reported in the evidence. Prioritizing tests with the highest failure counts helps address the most unstable parts of the codebase first.",
+    "source": "model"
+  },
+  "note": "The array holds verdicts.length entries, each run 160 times. Failure counts span from a high of 57 down to a low of 1, with several files reporting 2 failures. The leading files contributed 57, 9, and 5 failures respectively.",
+  "noteKept": true
+}

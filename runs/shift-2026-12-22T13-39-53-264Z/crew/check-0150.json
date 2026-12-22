@@ -1,0 +1,24 @@
+{
+  "round": 150,
+  "triage": {
+    "order": [
+      "sync-error-in-callback.js",
+      "h2c-client.js",
+      "parser-issues.js",
+      "http2-pipelining-default.js",
+      "http2-goaway-refusal-storm.js",
+      "issue-386.js",
+      "issue-803.js",
+      "pool.js",
+      "tls-cert-leak.js",
+      "http2-pool-saturation.js",
+      "http2-unresponsive-connection.js",
+      "issue-5087.js",
+      "proxy-agent.js"
+    ],
+    "reason": "The candidates are ordered by descending number of failures (the flakiness severity). Tests that failed more often are placed first so that the most unstable tests can be investigated and fixed before the less flaky ones. When failure counts are equal, alphabetical order is used for determinism.",
+    "source": "model"
+  },
+  "note": "The verdict array has 13 objects, each reporting test outcomes. All entries show 150 runs and 150 afterRound. The file sync‑error‑in‑callback.js has the highest failures at 56. Five files report a failure count of 2. The remaining files have failures of 9, 5, 3, or 1.",
+  "noteKept": true
+}

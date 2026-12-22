@@ -1,0 +1,13 @@
+{
+  "round": 20,
+  "triage": {
+    "order": [
+      "h2c-client.js",
+      "sync-error-in-callback.js"
+    ],
+    "reason": "Both candidates are marked as flaky, but 'h2c-client.js' failed only 1 out of 20 runs (5% failure rate), whereas 'sync-error-in-callback.js' failed 6 out of 20 runs (30% failure rate). Therefore, 'h2c-client.js' is more stable and is prioritized first.",
+    "source": "model"
+  },
+  "note": "The array contains 2 file entries. The first file recorded 6 failures across 20 runs, while the second logged 1 failure in 20 runs. All entries were evaluated after 20 rounds.",
+  "noteKept": true
+}

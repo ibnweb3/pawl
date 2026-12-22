@@ -1,0 +1,24 @@
+{
+  "round": 220,
+  "triage": {
+    "order": [
+      "sync-error-in-callback.js",
+      "h2c-client.js",
+      "parser-issues.js",
+      "http2-pipelining-default.js",
+      "http2-goaway-refusal-storm.js",
+      "issue-386.js",
+      "issue-5087.js",
+      "issue-803.js",
+      "pool.js",
+      "tls-cert-leak.js",
+      "http2-pool-saturation.js",
+      "http2-unresponsive-connection.js",
+      "proxy-agent.js"
+    ],
+    "reason": "The candidates are ordered from the most flaky to the least flaky based on the number of failed runs reported in the evidence field. Prioritizing tests with higher failure counts helps address the most unstable parts of the codebase first.",
+    "source": "model"
+  },
+  "note": "The array contains 13 entries. The file sync-error-in-callback.js records the highest failure count of 66. The next highest is 9 failures in h2c-client.js, followed by 5 in parser-issues.js and 3 in http2-pipelining-default.js. Several files have 2 failures each, including issue-386.js, issue-5087.js, issue-803.js, pool.js, and tls-cert-leak.js. Several files have 1 failure each, and every entry reports 220 runs and afterRound values.",
+  "noteKept": true
+}

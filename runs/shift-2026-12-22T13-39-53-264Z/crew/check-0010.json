@@ -1,0 +1,13 @@
+{
+  "round": 10,
+  "triage": {
+    "order": [
+      "sync-error-in-callback.js",
+      "h2c-client.js"
+    ],
+    "reason": "Both candidates are flaky tests, but `sync-error-in-callback.js` fails in 40% of runs (4 out of 10) while `h2c-client.js` fails in only 10% of runs (1 out of 10). The higher failure frequency indicates a more unstable or problematic test, so it should be addressed first.",
+    "source": "model"
+  },
+  "note": "The array contains 2 entries.  \nsync‑error‑in‑callback.js recorded 4 failures in 10 runs.  \nh2c‑client.js recorded 1 failure in 10 runs.  \nBoth entries have afterRound set to 10.",
+  "noteKept": true
+}
