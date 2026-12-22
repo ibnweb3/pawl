@@ -11,26 +11,29 @@ import { triage, scribe } from "./agents.js";
 const [cmd, ...rest] = process.argv.slice(2);
 const arg = (name, fallback) => { const i = rest.indexOf(`--${name}`); return i >= 0 ? rest[i + 1] : fallback; };
 const runsDir = join(ROOT, "runs");
+const loadKeys = () => { try { process.loadEnvFile(); } catch { /* no .env file */ } };
 const latest = () => { const all = existsSync(runsDir) ? readdirSync(runsDir).filter((d) => d.startsWith("shift-")).sort() : []; return all.length ? join(runsDir, all[all.length - 1]) : null; };
 
 if (cmd === "start") {
   const hours = Number(arg("hours", "7"));
+  const crewEvery = Number(arg("crew", "10")); // agents look in every N rounds; 0 turns them off
+  loadKeys();
+  if (crewEvery && !process.env.GROQ_API_KEY) throw new Error("no GROQ_API_KEY in .env, so the agents cannot run; add it or pass --crew 0");
   const id = `shift-${new Date().toISOString().replace(/[:.]/g, "-")}`;
   const dir = join(runsDir, id);
   mkdirSync(join(dir, "rounds"), { recursive: true });
   const stopAt = new Date(Date.now() + hours * 3600_000).toISOString();
-  writeFileSync(join(dir, "shift.json"), JSON.stringify({ id, hours, stopAt, rounds: Number(arg("rounds", "400")), target: TARGET.split(/[\\/]/).pop() }, null, 2));
+  writeFileSync(join(dir, "shift.json"), JSON.stringify({ id, hours, stopAt, rounds: Number(arg("rounds", "400")), target: TARGET.split(/[\\/]/).pop(), crewEvery }, null, 2));
   console.log(`shift ${id} until ${stopAt}`);
   await runShift(dir, { resume: false });
 } else if (cmd === "resume") {
   const dir = arg("dir") ?? latest();
   if (!dir) throw new Error("no shift to resume");
   console.log(`resuming ${dir}`);
+  loadKeys();
   await runShift(dir, { resume: true });
 } else if (cmd === "investigate") {
-  try {
-    process.loadEnvFile();
-  } catch {}
+  loadKeys();
   const surveyDir = arg("survey") ?? latest();
   const jobs = arg("jobs") ? arg("jobs").split(",").map((j) => { const [kind, file] = j.split(":"); return { kind, file }; }) : pickJobs(surveyDir, { flaky: Number(arg("flaky", "3")), speed: Number(arg("speed", "3")), types: Number(arg("types", "3")) });
   const dir = arg("dir") ?? join(runsDir, `investigate-${new Date().toISOString().replace(/[:.]/g, "-")}`);
@@ -61,5 +64,5 @@ if (cmd === "start") {
   const dir = arg("dir") ?? latest();
   console.log(JSON.stringify(verifyLedger(join(dir, "ledger.jsonl"))));
 } else {
-  console.log("usage: node src/cli.js start [--hours 7] [--rounds 400] | resume [--dir D] | report [--dir D] | verify-ledger [--dir D]");
+  console.log("usage: node src/cli.js start [--hours 7] [--rounds 400] [--crew 10] | resume [--dir D] | report [--dir D] | verify-ledger [--dir D]");
 }

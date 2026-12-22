@@ -59,7 +59,10 @@ ledger        SHA-256 chain over every step                               (code)
 **Omega** ([Future AGI](https://futureagi.com)) runs it: the survey and the
 ratchets are checkpointed workflows that resume after a kill, Tirion runs as a
 supervised subagent with a time limit and no secrets in its environment, and
-three small agents order the jobs, comment on diffs and summarise the run. The
+three small agents order the jobs, comment on diffs and summarise the run. During
+a survey, two of them look in every 10 rounds: one orders the flaky files found so
+far and one writes a status note, both recorded in the ledger. The survey in the
+figures above ran before this was added, with no agents in it. The
 agents only advise. A reviewer's concern never fails a patch, and a summary
 with a number that is not in the data is thrown away.
 
@@ -89,6 +92,7 @@ npm test
 ```
 
 Optional settings: `GROQ_API_KEY` in a `.env` file turns on the three agents,
+`--crew 0` runs a survey without them,
 `NS_TIRION` points to the Tirion program, `NS_TARGET` to another checkout.
 
 ## Limits
@@ -106,6 +110,8 @@ Optional settings: `GROQ_API_KEY` in a `.env` file turns on the three agents,
   README and the review notes.
 - **Tirion** wrote the SonarQube integration, the three agents and their wiring,
   most of the tests, and most later fixes.
+- The agent checks during the survey (`src/crew.js`) were written by Claude Code,
+  after Tirion's free daily limit ran out.
 - Hand corrections to Tirion's work are named in the commit messages.
 
 The `git log` shows which commit is which.

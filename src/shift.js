@@ -5,7 +5,8 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, writeFile
 import { join } from "node:path";
 import { AgentWorkflowRunner, OmegaRuntime, ProviderRegistry, ToolRegistry, defineWorkflow, inputStep, outputStep, tool, toolStep } from "@future-agi/omega-core";
 import { CONDITIONS, SKIP, TARGET, TEST_GLOB_DIR } from "./config.js";
-import { appendLedger, readLedger } from "./ledger.js";
+import { crewTool } from "./crew.js";
+import { appendLedger } from "./ledger.js";
 import { flakeStats, loadRounds } from "./analyze.js";
 import { runPool, runTestFile } from "./testrun.js";
 
@@ -42,9 +43,12 @@ export function surveyTool(dir, meta) {
   });
 }
 
-export function surveyWorkflow(rounds) {
+export function surveyWorkflow(rounds, crewEvery = 0) {
   const steps = [inputStep()];
-  for (let n = 1; n <= rounds; n++) steps.push(toolStep(`round_${n}`, "survey_round", { arguments: { round: n } }));
+  for (let n = 1; n <= rounds; n++) {
+    steps.push(toolStep(`round_${n}`, "survey_round", { arguments: { round: n } }));
+    if (crewEvery && n % crewEvery === 0 && n < rounds) steps.push(toolStep(`crew_${n}`, "crew_check", { arguments: { round: n } }));
+  }
   steps.push(outputStep("final", { inputFrom: `nodes.round_${rounds}.content` }));
   return defineWorkflow({ id: "night-shift-survey", name: "Night shift: survey", steps }).workflow;
 }
@@ -61,16 +65,17 @@ function checkpointSaver(dir) {
 function makeRunner(dir, meta) {
   const tools = new ToolRegistry();
   tools.register(surveyTool(dir, meta));
+  tools.register(crewTool(dir, meta));
   const runtime = new OmegaRuntime({ tools, providers: new ProviderRegistry() });
-  // Omega stops a run after 64 supersteps by default; one superstep is one round here.
-  return new AgentWorkflowRunner({ runtime, agents: [], onEvent: checkpointSaver(dir), maxSupersteps: meta.rounds + 10 });
+  // Omega stops a run after 64 supersteps by default; here each round and each crew check is one.
+  return new AgentWorkflowRunner({ runtime, agents: [], onEvent: checkpointSaver(dir), maxSupersteps: meta.rounds * 2 + 10 });
 }
 
 export async function runShift(dir, { resume }) {
   const meta = JSON.parse(readFileSync(join(dir, "shift.json"), "utf8"));
   const ledger = join(dir, "ledger.jsonl");
   const runner = makeRunner(dir, meta);
-  const workflow = surveyWorkflow(meta.rounds);
+  const workflow = surveyWorkflow(meta.rounds, meta.crewEvery);
   if (resume && existsSync(checkpointFile(dir))) {
     const { checkpoint } = JSON.parse(readFileSync(checkpointFile(dir), "utf8"));
     appendLedger(ledger, "resumed", { fromSuperstep: checkpoint.superstep, nextNodes: checkpoint.nextNodeIds, pid: process.pid });

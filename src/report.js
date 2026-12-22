@@ -28,6 +28,13 @@ export function writeReport(dir) {
     lines.push("");
   }
   lines.push(`## Always failing (${stats.red.length})`, "", ...stats.red.map((f) => `- ${f.file} (${f.runs} of ${f.runs} runs): not flaky, broken in this environment`));
+  const checks = ledger.filter((e) => e.kind === "crew").map((e) => e.data);
+  if (checks.length) {
+    const fromModel = checks.filter((c) => c.triage.source === "model").length;
+    const notes = checks.filter((c) => c.noteKept);
+    lines.push("", "## Agent checks", "", `- ${checks.length} checks; fix order taken from the model ${fromModel} times, status note kept ${notes.length} times`);
+    if (notes.length) lines.push(`- Last note (written by a model; the sections above are authoritative): ${notes.at(-1).note}`);
+  }
   const md = lines.join("\n") + "\n";
   writeFileSync(join(dir, "morning-report.md"), md);
   return md;

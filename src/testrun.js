@@ -45,5 +45,6 @@ export async function runPool(items, concurrency, worker) {
 function cleanEnv() {
   const env = { ...process.env };
   delete env.NODE_TEST_CONTEXT;
+  delete env.GROQ_API_KEY; // the project under test has no business seeing it
   return env;
 }
