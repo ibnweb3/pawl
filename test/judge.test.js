@@ -73,6 +73,22 @@ test("speed: a shorter wait is accepted but a longer one is refused", () => {
   assert.equal(longer.ok, false);
 });
 
+test("speed: count reduction example is rejected, but setTimeout and delayMs reductions are accepted", () => {
+  const speed = { kind: "speed" };
+  // Count example: const count = 10_000 to const count = 100
+  const countDiff = judgeDiff(FILE, "1\t1\ttest/pool.js", diff(["const count = 100"], ["const count = 10_000"]), speed);
+  assert.equal(countDiff.ok, false);
+  assert.match(countDiff.reasons.join(), /lowers a number that is not a wait/);
+
+  // setTimeout(done, 500) to setTimeout(done, 10)
+  const timeoutDiff = judgeDiff(FILE, "1\t1\ttest/pool.js", diff(["setTimeout(done, 10)"], ["setTimeout(done, 500)"]), speed);
+  assert.equal(timeoutDiff.ok, true);
+
+  // path: '/slow?delayMs=2500' to delayMs=10
+  const delayDiff = judgeDiff(FILE, "1\t1\ttest/pool.js", diff(["path: '/slow?delayMs=10'"], ["path: '/slow?delayMs=2500'"]), speed);
+  assert.equal(delayDiff.ok, true);
+});
+
 test("speed: the word retry is fine in a speed patch, but not in a flaky one", () => {
   const line = ["// retry the request once"];
   assert.equal(judgeDiff(FILE, "1\t0\ttest/pool.js", diff(line), { kind: "speed" }).ok, true);

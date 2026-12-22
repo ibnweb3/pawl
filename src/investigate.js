@@ -134,6 +134,23 @@ export function judgeDiff(file, numstat, diffText, { kind = "flaky", path = `tes
     const before = removed.flatMap(numbersOf), after = added.flatMap(numbersOf);
     if (after.some((n, i) => n > before[i])) reasons.push("raises a number in a patch meant to make the test faster");
   }
+  if (kind === "speed") {
+    const isWaitKeyword = /timeout|delay|setTimeout|setInterval|sleep|wait|tick|ms\b/i;
+    for (const l of removed) {
+      const trimmed = l.slice(1).trim();
+      if (/\d/.test(trimmed) && !isWaitKeyword.test(trimmed)) {
+        const shapeRemoved = trimmed.replace(/\d[\d_]*/g, "#");
+        for (const al of added) {
+          const addedTrimmed = al.slice(1).trim();
+          const shapeAdded = addedTrimmed.replace(/\d[\d_]*/g, "#");
+          if (shapeRemoved === shapeAdded && trimmed !== addedTrimmed) {
+            reasons.push("lowers a number that is not a wait: it may shrink what the test exercises");
+            break;
+          }
+        }
+      }
+    }
+  }
   return { ok: reasons.length === 0, reasons, changedLines: changed };
 }
 
