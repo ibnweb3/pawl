@@ -1,0 +1,40 @@
+{
+  "kind": "speed",
+  "file": "issue-4880.js",
+  "callId": "tool_call_d7d0b9fa-fb5d-4e53-9690-928f2d77bbdc",
+  "decision": "ready-for-human-review",
+  "reasons": [],
+  "changedLines": 6,
+  "before": {
+    "kind": "speed",
+    "file": "issue-4880.js",
+    "callId": "tool_call_09b9ed3f-5f0a-4733-9261-b3a697a49ff9",
+    "runs": 5,
+    "medianMs": 14874,
+    "passed": 1,
+    "failed": 0
+  },
+  "after": {
+    "after": {
+      "runs": 5,
+      "medianMs": 3390,
+      "passed": 1,
+      "failed": 0
+    },
+    "speedup": 0.772,
+    "stable": {
+      "runs": 50,
+      "fails": 0
+    },
+    "review": {
+      "risk": "medium",
+      "concerns": [
+        "The test now uses a 1 ms delay instead of the original 2.5 s delay, which may no longer adequately simulate a slow response scenario. This could cause the test to miss the race condition it is intended to catch.",
+        "Reducing the delay to such a small value may make the test flaky, as the timing window for data arriving after stream abort becomes extremely narrow and may vary across environments.",
+        "Changing the default delay value from 2500 ms to 1 ms could affect other parts of the test suite if they rely on the original default when the query parameter is omitted.",
+        "While the comment was updated, the intent of the test (verifying behavior under high concurrency with slow responses) is altered, potentially reducing test coverage for real-world slow‑response conditions."
+      ],
+      "source": "model"
+    }
+  }
+}

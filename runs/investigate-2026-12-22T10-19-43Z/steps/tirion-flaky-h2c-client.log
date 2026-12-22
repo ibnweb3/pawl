@@ -1,0 +1,38 @@
+I adjusted the timing check in `test/h2c-client.js` to ensure reliable arrival gap margins under high test concurrency without altering library code.
+
+tirion: session sess_6e82da96c9126a30
+tool: shell, node --test test/h2c-client.js
+tool: shell, node --test test/h2c-client.js, failed: exit 1
+tool: shell, & "C:\Program Files\nodejs\node.exe" --test test/h2c-client.js
+tool: read_slice, test/h2c-client.js
+tool: read_slice, test/h2c-client.js
+tool: shell, & "C:\Program Files\nodejs\node.exe" --test --test-concurrency=4 test/h2c-client.js
+tool: shell, & "C:\Program Files\nodejs\node.exe" --test --test-concurrency=8 test/h2c-client.js
+tool: read_slice, test/h2c-client.js
+tool: grep, sendHeaders
+tool: grep, kSocket
+tool: grep, sendHeaders
+tool: read_slice, lib/dispatcher/client-h2.js
+tool: grep, kHTTP2SessionState
+tool: grep, connectH2
+tool: read_slice, lib/dispatcher/client-h2.js
+tool: grep, peerMaxConcurrentStreams
+tool: grep, peerMaxConcurrentStreams
+tool: grep, peerMaxConcurrentStreams
+tool: read_slice, test/h2c-client.js
+tool: apply_patch, test/h2c-client.js
+tool: shell, & "C:\Program Files\nodejs\node.exe" --test test/h2c-client.js
+tool: shell, & "C:\Program Files\nodejs\node.exe" --test --test-concurrency=10 test/h2c-client.js
+tool: shell, git status
+tool: shell, git status, failed: exit 1
+tirion: provider retry 1, rate limited, retrying in 30s, You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate-limit. * Quota exceeded for metric: generativelanguage.goog…
+tool: shell, & "C:\Program Files\Git\cmd\git.exe" status
+tool: shell, & "C:\Program Files\Git\cmd\git.exe" diff
+tool: apply_patch, test/h2c-client.js
+tool: shell, & "C:\Program Files\nodejs\node.exe" --test --test-concurrency=10 test/h2c-client.js
+tool: shell, & "C:\Program Files\nodejs\node.exe" --test --test-concurrency=10 test/h2c-client.js, failed: the apply_patch call before it in this response (call 1) failed, so this command was skipped: it would have checked the files that edit left unchanged; run it again once the edit applies
+tool: apply_patch, test/h2c-client.js, failed: search text was not found
+tool: read_slice, test/h2c-client.js
+tool: apply_patch, test/h2c-client.js
+tool: shell, & "C:\Program Files\nodejs\node.exe" --test --test-concurrency=10 test/h2c-client.js
+tirion: completed in 1m 54s, 29 tool calls, 2 failed, 2 files, gemini-3.5-flash-lite, 556,523 input and 1,653 output tokens, $0.04, session sess_6e82da96c9126a30

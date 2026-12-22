@@ -1,0 +1,18 @@
+{
+  "kind": "flaky",
+  "file": "h2c-client.js",
+  "callId": "tool_call_b6943117-d05a-4dba-beeb-e12b98361f58",
+  "decision": "rejected",
+  "reasons": [
+    "no change was made"
+  ],
+  "changedLines": 0,
+  "before": {
+    "kind": "flaky",
+    "file": "h2c-client.js",
+    "callId": "tool_call_543caf41-126f-413c-a322-f447e036e5b2",
+    "runs": 40,
+    "fails": 2
+  },
+  "after": {}
+}

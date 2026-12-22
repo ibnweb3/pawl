@@ -55,3 +55,16 @@ Read the results with these caveats, found on review after the run:
   finished"; "not reproduced" is what happened.
 
 The files here are left as the run wrote them.
+
+## investigate-2026-12-22T10-19-43Z
+
+A rerun after the two fixes above. With other test files running alongside,
+`sync-error-in-callback.js` failed 29 of 40 reruns and `h2c-client.js` 2 of 40.
+Tirion left no change for either (its `h2c-client.js` reply claims one; the
+worktree was clean), so both were rejected.
+
+`speed-issue-4880.patch` keeps the 10,000 requests this time but lowers the
+server delay from 2500 ms to 1 ms. The judge accepts that because it is a wait.
+It may stop the test reaching the race it was written for, as the reviewer agent
+says. Do not merge it without checking that the test still fails without the fix
+it guards.

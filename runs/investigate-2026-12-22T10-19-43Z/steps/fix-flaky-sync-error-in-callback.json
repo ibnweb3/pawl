@@ -1,0 +1,9 @@
+{
+  "kind": "flaky",
+  "file": "sync-error-in-callback.js",
+  "callId": "tool_call_0e52066c-e4cf-44ce-b7b5-248217cae488",
+  "worktree": "C:\\Users\\IBN\\Documents\\Claude\\NightShift\\target\\undici-wt\\flaky-sync-error-in-callback",
+  "base": "fa3bee44bfcd85a38dc8cc0b88fab78736cfab1f",
+  "exit": 0,
+  "summary": "I investigated the test file `test/sync-error-in-callback.js` and confirmed that the tests run and pass successfully when executed with Node.js (`& \"C:\\Program Files\\nodejs\\node.exe\" --test test/sync-error-in-callback.js`).\n\nI verified that running `& \"C:\\Program Files\\nodejs\\node.exe\" --test test/sync-error-in-callback.js` exits with code 0 (passing successfully).\n"
+}

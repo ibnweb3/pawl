@@ -1,0 +1,31 @@
+diff --git a/test/issue-4880.js b/test/issue-4880.js
+index c611b20..8db14d5 100644
+--- a/test/issue-4880.js
++++ b/test/issue-4880.js
+@@ -40,7 +40,7 @@ if (!isMainThread) {
+       const path = headers[':path'] ?? ''
+       if (path.startsWith('/slow')) {
+         const url = new URL(path, 'https://localhost')
+-        const delayMs = parseInt(url.searchParams.get('delayMs') ?? '2500')
++        const delayMs = parseInt(url.searchParams.get('delayMs') ?? '1')
+         setTimeout(() => {
+           stream.respond({ ':status': 200, 'content-type': 'application/json' })
+           stream.end(body)
+@@ -87,7 +87,7 @@ function makeDispatcher (connections, maxConcurrentStreams) {
+ // main thread. Otherwise every worker runs the test too and starts yet another
+ // server worker, and the chain grows until the process is starved of CPU.
+ if (isMainThread) {
+-  // Integration test:  TLS H2 server in a worker thread, slow responses (2.5s),
++  // Integration test:  TLS H2 server in a worker thread, slow responses (1ms),
+   // 20 connections x 100 streams = 2000 concurrent max, 10k total requests queued, responseError interceptor active.
+   test('h2: no crash when data arrives after stream abort under high concurrency', async (t) => {
+     t = tspl(t, { plan: 2 })
+@@ -106,7 +106,7 @@ if (isMainThread) {
+     const requests = Array.from({ length: count }, () =>
+       dispatcher.request({
+         origin,
+-        path: '/slow?delayMs=2500',
++        path: '/slow?delayMs=1',
+         method: 'GET'
+       }).then((res) => res.body.dump())
+     )

@@ -1,0 +1,16 @@
+{
+  "kind": "speed",
+  "file": "issue-4880.js",
+  "callId": "tool_call_09b9ed3f-5f0a-4733-9261-b3a697a49ff9",
+  "runs": 5,
+  "medianMs": 14874,
+  "allMs": [
+    14903,
+    14765,
+    14662,
+    14874,
+    14915
+  ],
+  "passed": 1,
+  "failed": 0
+}

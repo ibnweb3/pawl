@@ -1,0 +1,18 @@
+{
+  "kind": "flaky",
+  "file": "sync-error-in-callback.js",
+  "callId": "tool_call_9ab69934-a1f6-46b0-830b-932583588d74",
+  "decision": "rejected",
+  "reasons": [
+    "no change was made"
+  ],
+  "changedLines": 0,
+  "before": {
+    "kind": "flaky",
+    "file": "sync-error-in-callback.js",
+    "callId": "tool_call_34df1ffd-683b-44ef-81d4-da4456c6bbe4",
+    "runs": 40,
+    "fails": 29
+  },
+  "after": {}
+}

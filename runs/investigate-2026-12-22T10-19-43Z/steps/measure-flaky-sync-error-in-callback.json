@@ -1,0 +1,9 @@
+{
+  "kind": "flaky",
+  "file": "sync-error-in-callback.js",
+  "callId": "tool_call_34df1ffd-683b-44ef-81d4-da4456c6bbe4",
+  "runs": 40,
+  "fails": 29,
+  "tests": {},
+  "sampleTail": "TAP version 13\n"
+}

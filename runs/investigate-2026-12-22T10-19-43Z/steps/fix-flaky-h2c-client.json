@@ -1,0 +1,9 @@
+{
+  "kind": "flaky",
+  "file": "h2c-client.js",
+  "callId": "tool_call_588992c5-298c-43e6-8d65-3dcec08c617f",
+  "worktree": "C:\\Users\\IBN\\Documents\\Claude\\NightShift\\target\\undici-wt\\flaky-h2c-client",
+  "base": "fa3bee44bfcd85a38dc8cc0b88fab78736cfab1f",
+  "exit": 0,
+  "summary": "I adjusted the timing check in `test/h2c-client.js` to ensure reliable arrival gap margins under high test concurrency without altering library code.\n"
+}

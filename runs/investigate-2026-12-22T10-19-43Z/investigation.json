@@ -1,0 +1,21 @@
+{
+  "surveyDir": "runs/shift-2026-12-21T21-23-18-263Z",
+  "jobs": [
+    {
+      "kind": "speed",
+      "file": "issue-4880.js"
+    },
+    {
+      "kind": "flaky",
+      "file": "h2c-client.js"
+    },
+    {
+      "kind": "flaky",
+      "file": "sync-error-in-callback.js"
+    }
+  ],
+  "triage": {
+    "reason": "Speed regressions typically impact user experience directly and should be addressed before flaky tests, which are generally less urgent. Among the flaky candidates, there is no evidence indicating a difference in severity, so they are ordered alphabetically by file name for consistency.",
+    "source": "model"
+  }
+}

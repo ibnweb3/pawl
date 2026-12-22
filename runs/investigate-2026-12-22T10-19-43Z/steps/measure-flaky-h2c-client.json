@@ -1,0 +1,11 @@
+{
+  "kind": "flaky",
+  "file": "h2c-client.js",
+  "callId": "tool_call_543caf41-126f-413c-a322-f447e036e5b2",
+  "runs": 40,
+  "fails": 2,
+  "tests": {
+    "Should dispatch requests together on a new connection before SETTINGS arrive": 2
+  },
+  "sampleTail": "c Test.run (node:internal/test_runner/test:1332:7)\n    async Test.processPendingSubtests (node:internal/test_runner/test:911:7)\n  ...\n# (node:34812) [UNDICI-H2-OPTIONS] Warning: Use h2Options.useH2c instead. useH2c for H2 will be deprecated in future major.\n# (Use `node --trace-warnings ...` to show where the warning was created)\n# Subtest: Should reject request if not h2c supported\nok 9 - Should reject request if not h2c supported\n  ---\n  duration_ms: 2064.602\n  type: 'test'\n  ...\n# Subtest: Connect to h2c server over a unix domain socket\nok 10 - Connect to h2c server over a unix domain socket # SKIP\n  ---\n  duration_ms: 5.7274\n  type: 'test'\n  ...\n# Subtest: Should pass custom connect function to Client\nok 11 - Should pass custom connect function to Client\n  ---\n  duration_ms: 7.5456\n  type: 'test'\n  ...\n# Subtest: Should throw if bad useH2c has been passed\nok 12 - Should throw if bad useH2c has been passed\n  ---\n  duration_ms: 0.9567\n  type: 'test'\n  ...\n# Subtest: Pool with useH2c and connections > 1 should not raise HTTPParserError\nok 13 - Pool with useH2c and connections > 1 should not raise HTTPParserError\n  ---\n  duration_ms: 158.7483\n  type: 'test'\n  ...\n# Subtest: Agent with useH2c and connections > 1 should not raise HTTPParserError\nok 14 - Agent with useH2c and connections > 1 should not raise HTTPParserError\n  ---\n  duration_ms: 121.3791\n  type: 'test'\n  ...\n1..14\n# tests 14\n# suites 0\n# pass 12\n# fail 1\n# cancelled 0\n# skipped 1\n# todo 0\n# duration_ms 7701.5434\n"
+}
