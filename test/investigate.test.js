@@ -41,6 +41,15 @@ test("fixPrompt generates appropriate prompt for flaky, speed, and types", () =>
   const speedPrompt = fixPrompt({ kind: "speed", file: "bar.js" }, { medianMs: 2500 });
   assert.match(speedPrompt, /slow/);
 
+  const flakyHangPrompt = fixPrompt({ kind: "flaky", file: "foo.js" }, { fails: 5, runs: 20, tests: {}, sampleTail: "" });
+  assert.match(flakyHangPrompt, /No failing test was reported: the run hung until it was killed/);
+  assert.doesNotMatch(flakyHangPrompt, /Failing test\(s\):/);
+  assert.doesNotMatch(flakyHangPrompt, /Last failure output:/);
+
+  const flakyNormalPrompt = fixPrompt({ kind: "flaky", file: "foo.js" }, { fails: 5, runs: 20, tests: { "test 1": 3 }, sampleTail: "failure tail" });
+  assert.match(flakyNormalPrompt, /Failing test\(s\):/);
+  assert.match(flakyNormalPrompt, /Last failure output:/);
+
   const typesPrompt = fixPrompt({ kind: "types", file: "baz.d.ts" }, { anyCount: 4 });
   assert.match(typesPrompt, /any/);
 });

@@ -99,6 +99,11 @@ export function fixPrompt(job, m) {
   const f = job.file;
   const common = "Rules: edit only the one file named. Do not delete or weaken assertions, and do not add skip, todo, ts-ignore or ts-expect-error. Reply with one sentence saying what you changed and why.";
   if (job.kind === "flaky") {
+    if (!m.tests || Object.keys(m.tests).length === 0) {
+      return [`The test file test/${f} in this repository is flaky: it failed ${m.fails} of ${m.runs} runs when many test files ran at once.`,
+        "No failing test was reported: the run hung until it was killed, and it only does this when the machine is busy. Running the file alone will pass, so do not rely on that. Look for code that assumes something has happened after a fixed delay (setTimeout, sleep) or that cleans up a listener before the event arrived, and wait for the event itself instead.",
+        `Edit only test/${f}; do not change library code. You may run just this file with \`node --test test/${f}\`. ${common}`].join("\n");
+    }
     const tests = Object.keys(m.tests).slice(0, 3).join("; ") || "(failing test names not captured)";
     return [`The test file test/${f} in this repository is flaky: it failed ${m.fails} of ${m.runs} runs when many test files ran at once.`, `Failing test(s): ${tests}`, "Last failure output:", m.sampleTail.slice(-1500), "",
       "Find the cause and fix the flakiness with the smallest change you can. Do NOT fix it by making a sleep or timeout longer: wait for the actual event or condition instead (for example await a close, listening or drain event, or poll for the state), because a longer wait only makes the failure rarer.",
