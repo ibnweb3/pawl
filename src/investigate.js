@@ -165,6 +165,8 @@ export async function secondOpinion({ job, id, diffText, before, after, repoDir,
 export function investigateTools(dir, deps = {}) {
   const gate = deps.sonarGate ?? sonarGate;
   const reviewer = deps.review ?? review;
+  const hammerFn = deps.hammer ?? hammer;
+  const timeFileFn = deps.timeFile ?? timeFile;
   const ledger = dir ? join(dir, "ledger.jsonl") : null;
   const stepFile = (kind, job) => join(dir, "steps", `${kind}-${jobId(job)}.json`);
   const memo = (kind, fn) => async (job) => { const f = stepFile(kind, job); const done = load(f); if (done) return done; const r = await fn(job); save(f, r); return r; };
@@ -173,8 +175,10 @@ export function investigateTools(dir, deps = {}) {
     tool({ name: "measure", description: "Record the number this ratchet is meant to lower.", inputSchema: { kind: "string", file: "string" },
       execute: memo("measure", async (job) => {
         let m;
-        if (job.kind === "flaky") m = await hammer(TARGET, job.file, LIMITS.reproRuns, LIMITS.load);
-        else if (job.kind === "speed") m = await timeFile(TARGET, job.file, LIMITS.speedRuns);
+        if (job.kind === "flaky") m = await hammerFn(TARGET, job.file, LIMITS.reproRuns, LIMITS.load);
+        else if (job.kind === "speed") {
+          m = await timeFileFn(TARGET, job.file, LIMITS.speedRuns);
+        }
         else m = { anyCount: countAnyInFile(join(TARGET, "types", job.file)) };
         if (ledger) appendLedger(ledger, "measured", { job: jobId(job), ...m, sampleTail: undefined });
         return { ...job, ...m };
@@ -184,27 +188,32 @@ export function investigateTools(dir, deps = {}) {
         const m = load(stepFile("measure", job));
         if (job.kind === "flaky" && !m.fails) { if (ledger) appendLedger(ledger, "fix_skipped", { job: jobId(job), reason: "did not fail in the measuring runs" }); return { ...job, skipped: true }; }
         const wt = makeWorktree(job);
+        const base = execFileSync("git", ["-C", wt, "rev-parse", "HEAD"], { encoding: "utf8" }).trim();
         if (ledger) appendLedger(ledger, "fix_started", { job: jobId(job), worktree: wt, model: "tirion" });
-        const t = await runTirion(wt, fixPrompt(job, m), join(dir, "steps", `tirion-${jobId(job)}.log`), ledger, jobId(job));
+        const runTirionFn = deps.runTirion ?? runTirion;
+        const t = await runTirionFn(wt, fixPrompt(job, m), join(dir, "steps", `tirion-${jobId(job)}.log`), ledger, jobId(job));
         if (ledger) appendLedger(ledger, "fix_finished", { job: jobId(job), exit: t.code });
-        return { ...job, worktree: wt, exit: t.code, summary: t.tail };
+        return { ...job, worktree: wt, base, exit: t.code, summary: t.tail };
       }) }),
     tool({ name: "verify", description: "Decide, in code, whether the proposed patch is acceptable.", inputSchema: { kind: "string", file: "string" },
       execute: memo("verify", async (job) => {
         const fix = load(stepFile("fix", job)), m = load(stepFile("measure", job));
         if (!fix || fix.skipped) return { ...job, decision: "no-patch", reasons: ["nothing was proposed"] };
         const git = (...a) => execFileSync("git", ["-C", fix.worktree, ...a], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 }); // NOSONAR S4036 - git, npm and taskkill are resolved from the user's PATH on purpose
+        const base = fix.base ?? "HEAD";
+        git("add", "-A");
+        git("reset", "-q", "--", "node_modules");
         const path = job.kind === "types" ? `types/${job.file}` : `test/${job.file}`;
-        const judged = judgeDiff(job.file, git("diff", "--numstat"), git("diff"), { kind: job.kind, path });
+        const judged = judgeDiff(job.file, git("diff", "--cached", "--numstat", base), git("diff", "--cached", base), { kind: job.kind, path });
         const evidence = {};
-        if (judged.ok && job.kind === "flaky") { evidence.after = await hammer(fix.worktree, job.file, LIMITS.verifyRuns, LIMITS.load); if (evidence.after.fails) judged.reasons.push(`still failed ${evidence.after.fails} of ${evidence.after.runs} reruns`); }
+        if (judged.ok && job.kind === "flaky") { evidence.after = await hammerFn(fix.worktree, job.file, LIMITS.verifyRuns, LIMITS.load); if (evidence.after.fails) judged.reasons.push(`still failed ${evidence.after.fails} of ${evidence.after.runs} reruns`); }
         if (judged.ok && job.kind === "speed") {
-          evidence.after = await timeFile(fix.worktree, job.file, LIMITS.speedRuns);
+          evidence.after = await timeFileFn(fix.worktree, job.file, LIMITS.speedRuns);
           const gain = 1 - evidence.after.medianMs / m.medianMs; evidence.speedup = Number(gain.toFixed(3));
           if (evidence.after.failed) judged.reasons.push("the patched file failed when run alone");
           if (evidence.after.passed !== m.passed) judged.reasons.push(`passing test count changed from ${m.passed} to ${evidence.after.passed}`);
           if (gain < LIMITS.minSpeedup) judged.reasons.push(`only ${(gain * 100).toFixed(0)}% faster, under the ${LIMITS.minSpeedup * 100}% bar`);
-          if (!judged.reasons.length) { evidence.stable = await hammer(fix.worktree, job.file, LIMITS.verifyRuns, LIMITS.load); if (evidence.stable.fails) judged.reasons.push(`faster but unstable: failed ${evidence.stable.fails} of ${evidence.stable.runs} reruns under load`); }
+          if (!judged.reasons.length) { evidence.stable = await hammerFn(fix.worktree, job.file, LIMITS.verifyRuns, LIMITS.load); if (evidence.stable.fails) judged.reasons.push(`faster but unstable: failed ${evidence.stable.fails} of ${evidence.stable.runs} reruns under load`); }
         }
         if (judged.ok && job.kind === "types") {
           evidence.anyAfter = countAnyInFile(join(fix.worktree, "types", job.file));
@@ -217,12 +226,12 @@ export function investigateTools(dir, deps = {}) {
           const beforeContent = readFileSync(join(TARGET, path), "utf8");
           const afterContent = readFileSync(join(fix.worktree, path), "utf8");
           const repoDir = fileURLToPath(new URL("..", import.meta.url));
-          const so = await secondOpinion({ job, id: jobId(job), diffText: git("diff"), before: beforeContent, after: afterContent, repoDir, ledger }, { gate, reviewer, useSonar: process.env.PAWL_SONAR === "1" });
+          const so = await secondOpinion({ job, id: jobId(job), diffText: git("diff", "--cached", base), before: beforeContent, after: afterContent, repoDir, ledger }, { gate, reviewer, useSonar: process.env.PAWL_SONAR === "1" });
           judged.reasons.push(...so.reasons);
           Object.assign(evidence, so.evidence);
         }
         const ok = judged.reasons.length === 0;
-        if (ok && dir) { mkdirSync(join(dir, "patches"), { recursive: true }); writeFileSync(join(dir, "patches", `${jobId(job)}.patch`), git("diff")); }
+        if (ok && dir) { mkdirSync(join(dir, "patches"), { recursive: true }); writeFileSync(join(dir, "patches", `${jobId(job)}.patch`), git("diff", "--cached", base)); }
         const result = { ...job, decision: ok ? "ready-for-human-review" : "rejected", reasons: judged.reasons, changedLines: judged.changedLines, before: { ...m, tests: undefined, sampleTail: undefined, allMs: undefined }, after: { ...evidence, after: evidence.after && { ...evidence.after, tests: undefined, sampleTail: undefined, allMs: undefined }, stable: evidence.stable && { runs: evidence.stable.runs, fails: evidence.stable.fails } } };
         if (ledger) appendLedger(ledger, "verdict", result);
         return result;

@@ -11,7 +11,7 @@ const testDir = join(targetDir, "test");
 mkdirSync(testDir, { recursive: true });
 writeFileSync(join(testDir, "pass.js"), "import { test } from 'node:test'; test('pass', () => {});");
 
-const { runShift } = await import("../src/shift.js?update=" + Date.now());
+const { runShift } = await import("../src/shift.js");
 
 test("runShift a) and b)", async () => {
   const dir = mkdtempSync(join(tmpdir(), "ns-run-"));

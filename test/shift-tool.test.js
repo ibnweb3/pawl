@@ -13,7 +13,7 @@ mkdirSync(testDir, { recursive: true });
 writeFileSync(join(testDir, "pass.js"), "import { test } from 'node:test'; test('pass', () => {});");
 writeFileSync(join(testDir, "fail.js"), "import { test } from 'node:test'; test('fail', () => { throw new Error('fail'); });");
 
-const { listTestFiles, surveyTool } = await import("../src/shift.js?update=" + Date.now());
+const { listTestFiles, surveyTool } = await import("../src/shift.js");
 
 test("1. listTestFiles returns the fake files sorted", () => {
   const files = listTestFiles();
