@@ -1,0 +1,19 @@
+{
+  "_about": "Notes written by a person or coding assistant after reading the runs. The report shows them next to the machine's verdict; they never change a log.",
+  "jobs": {
+    "speed:issue-4880.js": { "hold": true, "note": "An earlier run approved a patch that cut the test from 10,000 requests to 100. The judge now rejects that. The latest patch keeps 10,000 requests but lowers the server delay from 2500 ms to 1 ms, which may stop the test reaching the race it guards. Check that before merging." },
+    "speed:retry-handler.js": { "note": "Shortens waits inside retry callbacks to 10 ms. The reviewer agent flags a risk of flakiness on slow machines." },
+    "speed:retry-handler2.js": { "note": "Shortens waits inside retry callbacks to 1 ms. The reviewer agent flags a risk of flakiness on slow machines." },
+    "types:websocket.d.ts": { "note": "Changes return types from any to void and defaults to unknown. This can break code that relied on any." },
+    "types:errors.d.ts": { "note": "Replaces any with unknown, which can break code that relied on any." },
+    "flaky:sync-error-in-callback.js": { "note": "Third attempt. The first did not reproduce the failure; the second gave the fixer no error output. The patch also adds a variable that is never read." },
+    "flaky:h2c-client.js": { "note": "Reproduced, not fixed. The fixer's reply claimed a change, but its worktree was clean." }
+  },
+  "limits": [
+    "Tested on one project (nodejs/undici) on one Windows laptop.",
+    "Five test files are skipped because they hang on this machine. Four others fail on every run and are reported separately, not as flaky.",
+    "A patch that passes is not proven safe. Nothing is merged or sent upstream automatically.",
+    "The fixer ran on a free-tier model (gemini-3.5-flash-lite) and often needed narrow instructions.",
+    "The SonarQube patch check has been run once, on one patch, outside a ratchet run."
+  ]
+}
