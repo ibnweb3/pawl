@@ -3,6 +3,13 @@
 Each folder holds one shift: `ledger.jsonl` (hash-chained; check it with
 `node src/cli.js verify-ledger --dir <folder>`), `rounds/`, and `morning-report.md`.
 
+## shift-2026-12-23T10-12-37-831Z
+
+A 15-minute run made to record the pull-the-plug test. After round 1 the window
+and every process under it were ended with `taskkill /T /F`, during round 2.
+`resume` carried on from the checkpoint: round 2 was run again and round 1 was not.
+10 rounds, ledger intact.
+
 ## shift-2026-12-22T13-39-53-264Z
 
 The run with the agents in it: 13:39 to 20:40 UTC (7.01 h), 231 passes, 23 agent

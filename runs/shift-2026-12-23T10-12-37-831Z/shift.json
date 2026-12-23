@@ -1,0 +1,8 @@
+{
+  "id": "shift-2026-12-23T10-12-37-831Z",
+  "hours": 0.25,
+  "stopAt": "2026-12-23T10:27:37.834Z",
+  "rounds": 400,
+  "target": "undici",
+  "crewEvery": 2
+}
