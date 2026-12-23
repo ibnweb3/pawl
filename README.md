@@ -119,6 +119,8 @@ Optional settings: `GROQ_API_KEY` in a `.env` file turns on the three agents,
   stylesheet (`src/dashboard.css`) was written by Claude Code.
 - The agent checks during the survey (`src/crew.js`) were written by Claude Code,
   after Tirion's free daily limit ran out.
+- **Google Antigravity** did one final audit pass: input checks in the command
+  line tool, a test that left empty folders behind, and polish on the report page.
 - Hand corrections to Tirion's work are named in the commit messages.
 
 The `git log` shows which commit is which.

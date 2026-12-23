@@ -9,7 +9,7 @@ test('sonarGate: ok true path', async () => {
   const fakeRun = (cmd, args, cwd) => {
     calls.push({ cmd, args, cwd });
     if (cmd === 'git' && args[0] === 'worktree' && args[1] === 'add') {
-      const wtPath = args[3];
+      const wtPath = args[4];
       fs.mkdirSync(wtPath, { recursive: true });
     }
     if (cmd === 'git' && args[0] === 'rev-parse') {
@@ -46,12 +46,13 @@ test('sonarGate: ok true path', async () => {
   assert.ok(closePrCall);
   const wtRemoveCall = calls.find(c => c.cmd === 'git' && c.args[0] === 'worktree' && c.args[1] === 'remove');
   assert.ok(wtRemoveCall);
+  assert.equal(fs.existsSync(join(process.cwd(), 'candidate')), false);
 });
 
 test('sonarGate: introduced issue gives ok false', async () => {
   const fakeRun = (cmd, args, cwd) => {
     if (cmd === 'git' && args[0] === 'worktree' && args[1] === 'add') {
-      fs.mkdirSync(args[3], { recursive: true });
+      fs.mkdirSync(args[4], { recursive: true });
     }
     if (cmd === 'git' && args[0] === 'rev-parse') return 'abc123sha';
     if (cmd === 'gh' && args[0] === 'pr' && args[1] === 'create') return 'https://github.com/x/y/pull/8';
@@ -76,7 +77,7 @@ test('sonarGate: introduced issue gives ok false', async () => {
 test('sonarGate: wait false gives the timeout reason', async () => {
   const fakeRun = (cmd, args, cwd) => {
     if (cmd === 'git' && args[0] === 'worktree' && args[1] === 'add') {
-      fs.mkdirSync(args[3], { recursive: true });
+      fs.mkdirSync(args[4], { recursive: true });
     }
     if (cmd === 'git' && args[0] === 'rev-parse') return 'abc123sha';
     if (cmd === 'gh' && args[0] === 'pr' && args[1] === 'create') return 'https://github.com/x/y/pull/9';
@@ -100,7 +101,7 @@ test('sonarGate: the PR is closed and worktree removed even when fetchIssues thr
   const fakeRun = (cmd, args, cwd) => {
     calls.push({ cmd, args });
     if (cmd === 'git' && args[0] === 'worktree' && args[1] === 'add') {
-      fs.mkdirSync(args[3], { recursive: true });
+      fs.mkdirSync(args[4], { recursive: true });
     }
     if (cmd === 'git' && args[0] === 'rev-parse') return 'abc123sha';
     if (cmd === 'gh' && args[0] === 'pr' && args[1] === 'create') return 'https://github.com/x/y/pull/10';
@@ -131,7 +132,7 @@ test('sonarGate: worktree remove comes before pr close and local branch delete r
   const fakeRun = (cmd, args, cwd) => {
     calls.push({ cmd, args });
     if (cmd === 'git' && args[0] === 'worktree' && args[1] === 'add') {
-      fs.mkdirSync(args[3], { recursive: true });
+      fs.mkdirSync(args[4], { recursive: true });
     }
     if (cmd === 'git' && args[0] === 'rev-parse') return 'abc123sha';
     if (cmd === 'gh' && args[0] === 'pr' && args[1] === 'create') return 'https://github.com/x/y/pull/11';

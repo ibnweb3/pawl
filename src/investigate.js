@@ -43,7 +43,7 @@ export function pickJobs(surveyDir, { flaky = 3, speed = 3, types = 3 } = {}) {
   decl.slice(0, types).forEach(([f]) => jobs.push({ kind: "types", file: f }));
   return jobs;
 }
-function readdirSyncSafe(dir) { try { return execFileSync("cmd", ["/c", "dir", "/b", dir], { encoding: "utf8" }).split(/\r?\n/).filter(Boolean); } catch { return []; } } // NOSONAR S4036 - git, npm and taskkill are resolved from the user's PATH on purpose
+function readdirSyncSafe(dir) { try { return readdirSync(dir); } catch { return []; } }
 
 // ---- measuring ----------------------------------------------------------------------------------------------
 export async function hammer(cwd, file, runs, load) {
@@ -268,6 +268,7 @@ export function investigateTools(dir, deps = {}) {
 }
 
 export function investigateWorkflow(jobs) {
+  if (!jobs.length) throw new Error("no investigation jobs provided");
   const steps = [inputStep()];
   for (const j of jobs) {
     const s = jobId(j).replace(/[^a-z0-9]/gi, "_");

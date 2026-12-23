@@ -87,6 +87,16 @@ test("buildDashboard builds complete static html document and escapes notes incl
   // Assert note is escaped and no raw <script> tag from note exists
   assert.ok(!html.includes("<script>alert('xss')</script>"));
   assert.ok(html.includes("&lt;script&gt;alert(&#39;xss&#39;)&lt;/script&gt;"));
+  assert.ok(html.includes("class=\"diff-add\""));
+  assert.ok(html.includes("class=\"diff-meta\""));
+
+  // Empty runsDir omits Pulling the plug and renders empty states cleanly
+  const emptyTmp = mkdtempSync(join(tmpdir(), "dashboard-empty-"));
+  const emptyHtml = buildDashboard(emptyTmp, css);
+  assert.ok(!emptyHtml.includes("Pulling the plug"));
+  assert.ok(emptyHtml.includes("No ratchet runs recorded yet."));
+  assert.ok(emptyHtml.includes("No flaky files observed in this survey."));
+  assert.ok(emptyHtml.includes("No runs recorded yet."));
 
   // Add a second shift folder with a later name whose ledger has "started", "resumed" and "finished"
   const shiftDir2 = join(tmp, "shift-2026-12-21T01-00-00-000Z");

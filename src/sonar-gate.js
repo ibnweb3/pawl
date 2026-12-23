@@ -78,5 +78,10 @@ export async function sonarGate({ job, name, before, after, repoDir, pr_base = "
         // ignore cleanup errors
       }
     }
+    try {
+      fs.rmSync(dir, { recursive: true, force: true });
+    } catch (e) {
+      // ignore cleanup errors
+    }
   }
 }

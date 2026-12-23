@@ -1,6 +1,4 @@
 export function compareIssues(issues, job) {
-  let beforeCount = 0;
-  let afterCount = 0;
   const counts = new Map(); // rule -> { before, after }
 
   for (const issue of issues) {
@@ -27,10 +25,8 @@ export function compareIssues(issues, job) {
     const entry = counts.get(rule);
     if (isBefore) {
       entry.before++;
-      beforeCount++;
     } else {
       entry.after++;
-      afterCount++;
     }
   }
 

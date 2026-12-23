@@ -7,7 +7,9 @@
   "scripts": {
     "start": "node src/cli.js start",
     "resume": "node src/cli.js resume",
+    "investigate": "node src/cli.js investigate",
     "report": "node src/cli.js report",
+    "dashboard": "node src/cli.js dashboard",
     "verify": "node src/cli.js verify-ledger",
     "test": "node --test \"test/*.test.js\""
   },
