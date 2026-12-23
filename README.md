@@ -3,6 +3,8 @@
 Overnight maintenance for a test suite. An AI proposes patches, plain code
 decides which ones survive, and every step goes into a tamper-evident log.
 
+**[Watch the demo (2 minutes)](https://youtu.be/TARhLumM-qE)**
+
 A pawl is the catch that lets a ratchet turn one way only. Pawl has three
 ratchets, each a number that may only go down:
 
