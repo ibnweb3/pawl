@@ -1,5 +1,6 @@
-import { existsSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { existsSync, mkdirSync, readdirSync, writeFileSync, readFileSync } from "node:fs";
+import { join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
 import { ROOT, TARGET } from "./config.js";
 import { verifyLedger, readLedger } from "./ledger.js";
 import { runShift } from "./shift.js";
@@ -7,6 +8,9 @@ import { writeReport } from "./report.js";
 import { pickJobs, runInvestigation } from "./investigate.js";
 import { isInvestigation, writeRatchetReport } from "./ratchet-report.js";
 import { triage, scribe } from "./agents.js";
+import { buildDashboard } from "./dashboard.js";
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
 
 const [cmd, ...rest] = process.argv.slice(2);
 const arg = (name, fallback) => { const i = rest.indexOf(`--${name}`); return i >= 0 ? rest[i + 1] : fallback; };
@@ -63,6 +67,14 @@ if (cmd === "start") {
 } else if (cmd === "verify-ledger") {
   const dir = arg("dir") ?? latest();
   console.log(JSON.stringify(verifyLedger(join(dir, "ledger.jsonl"))));
+} else if (cmd === "dashboard") {
+  const cssPath = join(__dirname, "dashboard.css");
+  const css = existsSync(cssPath) ? readFileSync(cssPath, "utf8") : "";
+  const html = buildDashboard(runsDir, css);
+  const reportPath = join(ROOT, "report", "index.html");
+  mkdirSync(dirname(reportPath), { recursive: true });
+  writeFileSync(reportPath, html, "utf8");
+  console.log(reportPath);
 } else {
-  console.log("usage: node src/cli.js start [--hours 7] [--rounds 400] [--crew 10] | resume [--dir D] | report [--dir D] | verify-ledger [--dir D]");
+  console.log("usage: node src/cli.js start [--hours 7] [--rounds 400] [--crew 10] | resume [--dir D] | report [--dir D] | verify-ledger [--dir D] | dashboard");
 }

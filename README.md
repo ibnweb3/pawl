@@ -16,10 +16,15 @@ Nothing is merged. A passing patch is written out for a person to review.
 
 ## What it did on nodejs/undici
 
-Every figure below comes from the logs in [`runs/`](runs/).
+Every figure below comes from the logs in [`runs/`](runs/). The same results are
+on one page in [`report/index.html`](report/index.html) (download it and open it
+in a browser).
 
-- **Unattended survey:** 7.02 hours, 304 full passes over the test suite, no
-  stops. 8 flaky files and 4 files that fail on every run.
+- **Unattended run with agents:** 7.01 hours, 231 full passes over the test
+  suite, 23 agent check-ins, no stops. 13 flaky files and 4 files that fail on
+  every run.
+- **An earlier run at night, without agents:** 7.02 hours, 304 passes, 8 flaky
+  files.
 - **A flaky test fixed:** `sync-error-in-callback.js` failed 39 of 40 reruns
   before the patch and 0 of 50 after. The test waited a fixed 100 ms and then
   removed its own error handler.
@@ -61,8 +66,8 @@ ratchets are checkpointed workflows that resume after a kill, Tirion runs as a
 supervised subagent with a time limit and no secrets in its environment, and
 three small agents order the jobs, comment on diffs and summarise the run. During
 a survey, two of them look in every 10 rounds: one orders the flaky files found so
-far and one writes a status note, both recorded in the ledger. The survey in the
-figures above ran before this was added, with no agents in it. The
+far and one writes a status note, both recorded in the ledger. The earlier
+night run was made before this was added. The
 agents only advise. A reviewer's concern never fails a patch, and a summary
 with a number that is not in the data is thrown away.
 
@@ -87,6 +92,7 @@ node src/cli.js start --hours 7        # survey
 node src/cli.js resume                 # after a stop
 node src/cli.js investigate            # the three ratchets
 node src/cli.js report                 # latest survey report
+node src/cli.js dashboard              # build report/index.html from the logs
 node src/cli.js verify-ledger          # check the hash chain
 npm test
 ```
@@ -109,7 +115,8 @@ Optional settings: `GROQ_API_KEY` in a `.env` file turns on the three agents,
   wrote the task prompts Tirion ran, reviewed the results, and drafted this
   README and the review notes.
 - **Tirion** wrote the SonarQube integration, the three agents and their wiring,
-  most of the tests, and most later fixes.
+  most of the tests, the HTML report generator and most later fixes. The report's
+  stylesheet (`src/dashboard.css`) was written by Claude Code.
 - The agent checks during the survey (`src/crew.js`) were written by Claude Code,
   after Tirion's free daily limit ran out.
 - Hand corrections to Tirion's work are named in the commit messages.
