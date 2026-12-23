@@ -84,11 +84,23 @@ test("scribe: rejects rejected verdict whose file name is missing from model tex
   assert.strictEqual(res, "");
 });
 
+test("scribe: rejects invented word number and accepts valid word number", async () => {
+  const verdicts = [{ id: 1, score: 95 }];
+  const fakeAskBad = async () => "Evaluated twelve files in this batch.";
+  const resBad = await scribe(verdicts, { ask: fakeAskBad });
+  assert.strictEqual(resBad, "");
+
+  const verdictsWith12 = [{ id: 1, count: 12 }];
+  const fakeAskGood = async () => "Evaluated twelve files in this batch.";
+  const resGood = await scribe(verdictsWith12, { ask: fakeAskGood });
+  assert.strictEqual(resGood, "Evaluated twelve files in this batch.");
+});
+
 test("scribe: accepts rejected verdict whose file name is present in model text", async () => {
   const verdicts = [
     { kind: "flaky", file: "secret.js", decision: "rejected", reasons: ["bad"] }
   ];
-  const fakeAsk = async () => "Summary mentioning secret.js correctly.";
+  const fakeAsk = async () => "Summary mentioning secret.js correctly, the only one.";
   const res = await scribe(verdicts, { ask: fakeAsk });
-  assert.strictEqual(res, "Summary mentioning secret.js correctly.");
+  assert.strictEqual(res, "Summary mentioning secret.js correctly, the only one.");
 });

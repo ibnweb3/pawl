@@ -119,11 +119,42 @@ export async function scribe(verdicts, { ask = askAgent } = {}) {
     }
   }
 
-  // Extract all numbers from text
-  // Number regex matching integers or decimals
+  // Extract all numbers and English number words from text ("one" is ordinary prose, so it is not checked)
   const numberRegex = /-?\d+(?:\.\d+)?/g;
-  const matches = text.match(numberRegex);
-  if (!matches) return text; // no numbers in text, safe
+  const wordToNum = {
+    zero: 0,
+    two: 2,
+    three: 3,
+    four: 4,
+    five: 5,
+    six: 6,
+    seven: 7,
+    eight: 8,
+    nine: 9,
+    ten: 10,
+    eleven: 11,
+    twelve: 12,
+    thirteen: 13,
+    fourteen: 14,
+    fifteen: 15,
+    sixteen: 16,
+    seventeen: 17,
+    eighteen: 18,
+    nineteen: 19,
+    twenty: 20
+  };
+  const wordRegex = /\b(?:zero|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty)\b/gi;
+
+  const matches = text.match(numberRegex) || [];
+  const wordMatches = text.match(wordRegex) || [];
+  for (const w of wordMatches) {
+    const lower = w.toLowerCase();
+    if (Object.prototype.hasOwnProperty.call(wordToNum, lower)) {
+      matches.push(String(wordToNum[lower]));
+    }
+  }
+
+  if (matches.length === 0) return text; // no numbers or number words in text, safe
 
   // Build set of allowed numbers from verdicts JSON and verdicts.length
   const allowed = new Set();
